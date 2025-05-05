@@ -254,7 +254,7 @@ static void disp_troop_total()
 
 static void disp_unit_total()
 {
-	int totalUnitCount=0, totalUnitCost=0;
+	int totalUnitCount=0;
 
 	UnitInfo* unitInfo;
 
@@ -263,17 +263,8 @@ static void disp_unit_total()
 		unitInfo = unit_res[unitId];
 
 		int unitCount    = unitInfo->nation_unit_count_array[info.viewing_nation_recno-1];
-		int generalCount = unitInfo->nation_general_count_array[info.viewing_nation_recno-1];
 
 		totalUnitCount += unitCount;
-
-		if( unitInfo->race_id )
-		{
-			totalUnitCost += generalCount * GENERAL_YEAR_SALARY;
-			totalUnitCost += (unitCount-generalCount) * SOLDIER_YEAR_SALARY;
-		}
-		else
-			totalUnitCost += unitCount * unitInfo->year_cost;
 	}
 
 
