@@ -287,45 +287,12 @@ void Polity::processIdleCaravan(
   }
 
   _7kaaCaravan->copy_route(_7kaaCaravanToCopyRecordNumber, COMMAND_PLAYER);
-
-  if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravanToCopyRecordNumber)
-    && !Utility::contains(
-      _7kaaCaravansToCloneRecordNumbers,
-      _7kaaCaravanToCopyRecordNumber
-    )
-  ) {
-    auto _7kaaCaravanToRetire = dynamic_cast<UnitCaravan*>(
-      unit_array[_7kaaCaravanToCopyRecordNumber]
-    );
-    assume(_7kaaCaravanToRetire);
-    replaceCaravan(_7kaaCaravanToRetire);
-  }
 }
 
 void Polity::replaceCaravan(
   UnitCaravan* _7kaaCaravan
 ) {
   if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravan->sprite_recno)) {
-    if (Utility::contains(
-        _7kaaCaravansToCloneRecordNumbers,
-        _7kaaCaravan->sprite_recno
-      )
-    ) {
-      return;
-    }
-
-    auto carriedGoodCount = 0;
-    for (int i = PICK_UP_RAW_FIRST; i < MAX_PICK_UP_GOODS; i++) {
-      carriedGoodCount += _7kaaCaravan->carrying_qty(i);
-    }
-
-    if (carriedGoodCount == 0) {
-      if (unit_array.selected_recno == _7kaaCaravan->sprite_recno) {
-        unit_array.selected_recno = 0;
-        info.disp();
-      }
-      _7kaaCaravan->resign(COMMAND_PLAYER);
-    }
     return;
   }
 
