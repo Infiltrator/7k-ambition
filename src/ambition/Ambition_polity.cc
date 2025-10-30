@@ -273,8 +273,8 @@ void Polity::processIdleCaravan(
         _7kaaCaravan->sprite_recno
       )
     ) {
-      _7kaaCaravan->resign(COMMAND_PLAYER);
       _7kaaCaravansToRetireRecordNumbers.erase(_7kaaCaravan->sprite_recno);
+      _7kaaCaravan->resign(COMMAND_PLAYER);
     }
     return;
   }
