@@ -305,15 +305,15 @@ void Polity::processIdleCaravan(
 void Polity::replaceCaravan(
   UnitCaravan* _7kaaCaravan
 ) {
-  if (Utility::contains(
-      _7kaaCaravansToCloneRecordNumbers,
-      _7kaaCaravan->sprite_recno
-    )
-  ) {
-    return;
-  }
-
   if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravan->sprite_recno)) {
+    if (Utility::contains(
+        _7kaaCaravansToCloneRecordNumbers,
+        _7kaaCaravan->sprite_recno
+      )
+    ) {
+      return;
+    }
+
     auto carriedGoodCount = 0;
     for (int i = PICK_UP_RAW_FIRST; i < MAX_PICK_UP_GOODS; i++) {
       carriedGoodCount += _7kaaCaravan->carrying_qty(i);
