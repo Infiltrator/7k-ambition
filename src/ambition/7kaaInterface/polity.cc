@@ -1,7 +1,7 @@
 /*
  * Seven Kingdoms: Ambition
  *
- * Copyright 2025 Tim Sviridov
+ * Copyright 2025–26 Tim Sviridov
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,6 +29,7 @@
 #include "pragma_silence_7kaa_warnings.hh"
 #include "ONATION.h"
 #include "ONATIONB.h"
+#include "OU_CARA.h"
 #pragma GCC diagnostic pop
 
 #include "Ambition_config.hh"
@@ -42,6 +43,10 @@ void checkCaravanForReplacement(
   UnitCaravan* _7kaaCaravan
 ) {
   if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  if (_7kaaCaravan->nation_recno != nation_array.player_recno) {
     return;
   }
 
@@ -66,6 +71,10 @@ void processIdleCaravan(
   UnitCaravan* _7kaaCaravan
 ) {
   if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  if (_7kaaCaravan->nation_recno != nation_array.player_recno) {
     return;
   }
 

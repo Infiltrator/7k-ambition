@@ -33,6 +33,7 @@ std::vector<VersionUpdates> getVersionDetails(
       {
         .heading = HEADING_FIXED,
         .items = {
+          _("Fixed the caravan cloning feature sometimes not doing anything or cloning previous requests in multiplayer.  This also fixes the desync in replays."),
           _("Fixed some diplomacy messages showing as accepted when they were actually rejected in the Russian translation."),
           _("Fixed potential memory corruption and crashes when selecting multiplayer join by enter address option and having non-printable characters on the clipboard."),
           _("Fixed potential memory corruption and crashes when pasting long text."),
