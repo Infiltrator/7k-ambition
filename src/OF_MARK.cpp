@@ -23,6 +23,7 @@
 
 #include "ambition/7kaaInterface/building.hh"
 #include "ambition/7kaaInterface/draw.hh"
+#include "ambition/7kaaInterface/input.hh"
 
 #include "OCONFIG.h"
 #include <OINFO.h>
@@ -325,7 +326,7 @@ int FirmMarket::detect_info()
 
 	//----- detect hire caravan button -------//
 
-	if( button_hire_caravan.detect(GETKEY(KEYEVENT_FIRM_PATROL)) )
+	if( button_hire_caravan.detect(Ambition::Input::getKeyEvent(Ambition::Input::Action::Market_Hire_Caravan, GETKEY(KEYEVENT_FIRM_PATROL))) )
 	{
 		hire_caravan(COMMAND_PLAYER);
 

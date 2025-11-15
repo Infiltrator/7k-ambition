@@ -210,6 +210,10 @@ const std::map<Action, KeyEventType> KEY_EVENT_MAP = {
   { Action::Town_Train_Researcher, KEYEVENT_TRAIN_RESEARCHER },
   { Action::Town_Train_Spy, KEYEVENT_TRAIN_SPY },
 
+  { Action::Market_Hire_Caravan, KEYEVENT_MARKET_HIRE_CARAVAN },
+
+  { Action::Caravan_Clone, KEYEVENT_CARAVAN_CLONE },
+
   { Action::Building_Mobilise_All, KEYEVENT_FIRM_PATROL },
 };
 
@@ -1254,10 +1258,11 @@ bool enterStealReportConfirmationMenu(
 }
 
 unsigned int getKeyEvent(
-  const Action action
+  const Action action,
+  const unsigned int _7kaaKeyEvent
 ) {
   if (!Ambition::config.enhancementsAvailable()) {
-    return SDLK_UNKNOWN;
+    return _7kaaKeyEvent;
   }
 
   return GETKEY(KEY_EVENT_MAP.find(action)->second);

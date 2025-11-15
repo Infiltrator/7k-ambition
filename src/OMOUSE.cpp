@@ -242,6 +242,10 @@ void Mouse::init_key()
 
 	bind_key(KEYEVENT_UNIT_REWARD, "W");
 
+	bind_key(KEYEVENT_MARKET_HIRE_CARAVAN, "R");
+
+	bind_key(KEYEVENT_CARAVAN_CLONE, "R");
+
 	bind_key(KEYEVENT_SPY_ASSASSINATE, "A");
 	bind_key(KEYEVENT_SPY_BRIBE, "B");
 	bind_key(KEYEVENT_SPY_CAPTURE, "C");

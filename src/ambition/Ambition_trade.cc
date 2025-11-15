@@ -103,7 +103,7 @@ void checkCaravanForReplacement(
 void detectCaravanCloneButton(
   UnitCaravan* _7kaaCaravan
 ) {
-  if (!caravanCloneButton.detect(GETKEY(KEYEVENT_FIRM_PATROL))) {
+  if (!caravanCloneButton.detect(GETKEY(KEYEVENT_CARAVAN_CLONE))) {
     return;
   }
 
@@ -166,7 +166,7 @@ void drawCaravanCloneButton(
   );
 
   _7kaaAmbitionInterface::Draw::buttonKeybind(
-    GETKEY(KEYEVENT_FIRM_PATROL),
+    GETKEY(KEYEVENT_CARAVAN_CLONE),
     caravanCloneButton
   );
 
