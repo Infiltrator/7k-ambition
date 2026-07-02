@@ -263,10 +263,6 @@ unsigned long int Polity::nonSpyGeneralCount(
 void Polity::processIdleCaravan(
   UnitCaravan* _7kaaCaravan
 ) {
-  if (_7kaaCaravansToCloneRecordNumbers.empty()) {
-    return;
-  }
-
   if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravan->sprite_recno)) {
     if (!Utility::contains(
         _7kaaCaravansToCloneRecordNumbers,
@@ -276,6 +272,10 @@ void Polity::processIdleCaravan(
       _7kaaCaravansToRetireRecordNumbers.erase(_7kaaCaravan->sprite_recno);
       _7kaaCaravan->resign(COMMAND_PLAYER);
     }
+    return;
+  }
+
+  if (_7kaaCaravansToCloneRecordNumbers.empty()) {
     return;
   }
 
