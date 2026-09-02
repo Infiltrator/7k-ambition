@@ -61,6 +61,9 @@ void openDiscord(
 void openFeedback(
 );
 
+void pauseGame(
+);
+
 void startMusic(
 );
 

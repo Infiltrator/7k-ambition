@@ -12,6 +12,8 @@ speaking, considered to be the player's experience.
 
 ### Added
 
+- Automatically pause when a desync is detected in multiplayer, to allow for an
+  opportunity to save and a decision on what to do next.
 - Added `KEYEVENT_MARKET_HIRE_CARAVAN` and `KEYEVENT_CARAVAN_CLONE` events for
   binding the hotkeys for hiring and cloning caravans, both defaulting to `R`.
   Both of these used to use the `KEYEVENT_FIRM_PATROL` event.

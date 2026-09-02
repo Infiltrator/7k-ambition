@@ -45,6 +45,7 @@
 #include "Ambition_control.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_news.hh"
+#include "Ambition_remote.hh"
 #include "Ambition_user_interface.hh"
 #include "Ambition_version.hh"
 #include "Ambition_vga.hh"
@@ -79,6 +80,15 @@ void copyMapIdToClipboard(
       LAND_MASS_STRINGS[config.land_mass - 1]
     ).c_str()
   );
+}
+
+void desyncDetected(
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Remote::desyncDetected();
 }
 
 void delayFrame(

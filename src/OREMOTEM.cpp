@@ -21,6 +21,8 @@
 //Filename    : OREMOTEM.CPP
 //Description : Object RemoteMsg
 
+#include "ambition/7kaaInterface/control.hh"
+
 #include "OF_BASE.h"
 #include "OF_CAMP.h"
 #include "OF_FACT.h"
@@ -2924,6 +2926,8 @@ void RemoteMsg::compare_remote_crc()
 	if( (remote.sync_test_level & 2) && (remote.sync_test_level >= 0)
 		&& crc_store.compare_frame(data_buf) )
 	{
+		Ambition::Control::desyncDetected();
+
 		remote.sync_test_level = ~2;	// signal error encountered
 	}
 }

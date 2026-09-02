@@ -180,6 +180,15 @@ void openFeedback(
   SDL_OpenURL(FEEDBACK_URL);
 }
 
+void pauseGame(
+) {
+  if (::config.frame_speed == 0) {
+    return;
+  }
+
+  sys.set_speed(0);
+}
+
 void startMusic(
 ) {
   if (::config.music_flag) {

@@ -39,6 +39,7 @@
 #include "OWORLD.h"
 #pragma GCC diagnostic pop
 
+#include "Ambition_control.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_user_interface.hh"
 
@@ -215,6 +216,13 @@ void decode7kaaMessageList(
   }
 
   _7kaaMessageList.zap();
+}
+
+void desyncDetected(
+) {
+  if (remote.is_host) {
+    Control::pauseGame();
+  }
 }
 
 std::chrono::hh_mm_ss<std::chrono::minutes> extractSenderTimestamp(
