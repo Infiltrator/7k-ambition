@@ -91,8 +91,6 @@ public:
 	void 		refresh();
 	void		disp_zoom()		{ zoom_matrix->disp(); }
 
-	void		load_map(char*);
-
 	int  		detect();
 	// ###### begin Gilbert 16/9 ########//
 	int		detect_firm_town();

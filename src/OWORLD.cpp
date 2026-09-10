@@ -669,63 +669,6 @@ int World::is_explored(int xLoc1, int yLoc1, int xLoc2, int yLoc2)
 //--------- End of function World::is_explored ---------//
 
 
-//----------- Begin of function World::load_map ------------//
-//
-// Load a custom map file.
-//
-void World::load_map(char* fileName)
-{
-   generate_map();
-
-   return;
-
-   //---------- initialize the map matrix --------//
-
-   max_x_loc = 200;
-   max_y_loc = 200;
-
-   loc_matrix = (Location*) mem_resize( loc_matrix  , max_x_loc * max_y_loc * sizeof(Location) );
-
-   memset( loc_matrix, 0, sizeof(Location) * max_x_loc * max_y_loc );
-
-   int baseType = TERRAIN_DARK_DIRT;
-
-   int terrainId    = terrain_res.scan(baseType, MIDDLE_MASK, baseType, MIDDLE_MASK, 
-					  		 baseType, MIDDLE_MASK, baseType, MIDDLE_MASK, 1);     // 1-get the first instance
-
-   for( int i=0 ; i<max_x_loc*max_y_loc ; i++ )
-   {
-      loc_matrix[i].terrain_id = terrainId+misc.random(3);
-   }
-
-   assign_map();
-
-   return;
-
-   //---------- initialize the map matrix --------//
-
-   max_x_loc = 120;
-   max_y_loc = 120;
-
-   loc_matrix = (Location*) mem_resize( loc_matrix  , max_x_loc * max_y_loc * sizeof(Location) );
-
-   //-------------- read in the map -------------//
-
-   File mapFile;
-
-   mapFile.file_open(fileName);
-
-   mapFile.file_read(loc_matrix, sizeof(Location)*MAX_WORLD_X_LOC*MAX_WORLD_Y_LOC );
-
-   mapFile.file_close();
-
-   //----- assign the map to MapMatrix and ZoomMatrix -----//
-
-   assign_map();
-}
-//----------- End of function World::load_map ------------//
-
-
 //-------- Begin of function World::check_unit_space ------//
 //
 // To check whether or not the area bounded by the upper left
