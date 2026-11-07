@@ -336,9 +336,9 @@ void Unit::handle_blocked_move_s11(Unit *unitPtr)
 				switch(unitPtr->action_mode)
 				{
 					case ACTION_ATTACK_UNIT:
-							if(action_para && !unit_array.is_deleted(action_para))
+							if(unitPtr->action_para && !unit_array.is_deleted(unitPtr->action_para))
 							{
-								Unit *targetPtr = unit_array[action_para];
+								Unit *targetPtr = unit_array[unitPtr->action_para];
 								handle_blocked_attack_unit(unitPtr, targetPtr);
 							}
 							else
