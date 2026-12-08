@@ -36,6 +36,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Fixed the caravan cloning feature sometimes not doing anything or cloning previous requests in multiplayer.  This also fixes the desync in replays."),
           _("Fixed caravans sometimes not getting retired."),
           _("Fixed a potential bug/crash with caravan retirement."),
+          _("As some saved games will still have invalid cloning or retirement requests left in them, these will be fixed when they are loaded."),
           _("Fixed some diplomacy messages showing as accepted when they were actually rejected in the Russian translation."),
           _("Fixed potential memory corruption and crashes when selecting multiplayer join by enter address option and having non-printable characters on the clipboard."),
           _("Fixed potential memory corruption and crashes when pasting long text."),

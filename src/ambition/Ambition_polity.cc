@@ -311,4 +311,39 @@ void Polity::setResearchTarget(
   _researchTarget = target;
 }
 
+void Polity::validate7kaaCaravanRecordNumbers(
+  bool purgeAll
+) {
+  if (purgeAll) {
+    _7kaaCaravansToCloneRecordNumbers.clear();
+    _7kaaCaravansToRetireRecordNumbers.clear();
+    return;
+  }
+
+  const auto _7kaaNationRecordNumber = _7kaaRecordNumber;
+  const auto _7kaaCaravanRecordNumberInvalid = [_7kaaNationRecordNumber](
+    const short _7kaaCaravanRecordNumber
+  ) {
+    if (unit_array.is_deleted(_7kaaCaravanRecordNumber)) {
+      return true;
+    }
+    const auto _7kaaUnit = unit_array[_7kaaCaravanRecordNumber];
+    assume(_7kaaUnit);
+    return (
+      _7kaaUnit->nation_recno != _7kaaNationRecordNumber
+      || _7kaaUnit->unit_id != UNIT_CARAVAN
+    );
+  };
+
+  std::erase_if(
+    _7kaaCaravansToCloneRecordNumbers,
+    _7kaaCaravanRecordNumberInvalid
+  );
+
+  std::erase_if(
+    _7kaaCaravansToRetireRecordNumbers,
+    _7kaaCaravanRecordNumberInvalid
+  );
+}
+
 } // namespace Ambition

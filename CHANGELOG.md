@@ -29,6 +29,8 @@ speaking, considered to be the player's experience.
   previous requests in multiplayer.  This also fixes the desync in replays.
 - Fixed caravans sometimes not getting retired.
 - Fixed a potential bug/crash with caravan retirement.
+- As some saved games will still have invalid cloning or retirement requests
+  left in them, these will be fixed when they are loaded.
 - Fixed some diplomacy messages showing as accepted when they were actually
   rejected in the Russian translation.
 - Fixed potential memory corruption and crashes when selecting multiplayer join

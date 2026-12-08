@@ -183,6 +183,15 @@ void read(
       archive >> BOOST_SERIALIZATION_NVP(entity);
       entityRepository.insert(std::shared_ptr<Entity>(entity));
     }
+
+    for (auto i = 1; i <= nation_array.size(); i++) {
+      auto polity = Polity::findBy7kaaRecordNumber(i);
+      if (polity) {
+        polity->validate7kaaCaravanRecordNumbers(
+          i != nation_array.player_recno
+        );
+      }
+    }
   } catch(ErrorHandling::Exceptions::newer_type_version& exception) {
     const auto currentVersion = versionString();
     box.msg(
