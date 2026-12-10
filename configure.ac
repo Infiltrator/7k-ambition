@@ -43,6 +43,11 @@ save_CXXFLAGS="$CXXFLAGS"
 
 GLOBAL_CFLAGS="-include \"\$(top_builddir)/include/config.h\""
 GLOBAL_LDFLAGS=""
+AMBITION_CFLAGS="-mfpmath=sse \
+-fno-float-store \
+-fexcess-precision=standard \
+-fno-fast-math \
+-ffp-contract=off"
 
 CXXFLAGS="$CXXFLAGS -fsigned-char"
 AC_MSG_CHECKING(whether char is signed)
@@ -491,6 +496,7 @@ AS_IF([test "$have_register" = yes], [
 
 AC_SUBST([GLOBAL_LDFLAGS])
 AC_SUBST([GLOBAL_CFLAGS])
+AC_SUBST([AMBITION_CFLAGS])
 
 AC_CONFIG_FILES([
   Makefile
