@@ -29,6 +29,7 @@ speaking, considered to be the player's experience.
   rejected in the Russian translation.
 - Fixed potential memory corruption and crashes when selecting multiplayer join
   by enter address option and having non-printable characters on the clipboard.
+- Fixed potential memory corruption and crashes when pasting long text.
 
 
 ## [3.2.16] — 2026-12-09

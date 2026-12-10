@@ -149,6 +149,7 @@ void pasteFromClipboard(
   const auto buffer
     = Ambition::Input::stripUnprintable7kaaCharacters(SDL_GetClipboardText());
   strncpy(destination, buffer, maximumSize);
+  destination[maximumSize - 1] = '\0';
   SDL_free(buffer);
 }
 
