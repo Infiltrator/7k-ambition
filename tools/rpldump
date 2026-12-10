@@ -345,7 +345,9 @@ if ($file_version == 1) {
 	print "Invalid file\n";
 	goto error_out;
 }
-print "Game version: @game_ver\n";
+print "7kaa version: $game_ver[0].$game_ver[1].$game_ver[2]\n";
+print "Flags: $game_ver[3]\n";
+print "Checksum: $game_ver[4]\n";
 print "Random Seed: $random_seed\n";
 if (read($fh, $buf, CONFIG_FILE_SIZE) != CONFIG_FILE_SIZE) {
 	print "Invalid file\n";
