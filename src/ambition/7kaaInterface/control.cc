@@ -44,6 +44,7 @@
 #include "Ambition_config.hh"
 #include "Ambition_control.hh"
 #include "Ambition_error_handling.hh"
+#include "Ambition_input.hh"
 #include "Ambition_news.hh"
 #include "Ambition_remote.hh"
 #include "Ambition_user_interface.hh"
@@ -145,7 +146,8 @@ void pasteFromClipboard(
     return;
   }
 
-  const auto buffer = SDL_GetClipboardText();
+  const auto buffer
+    = Ambition::Input::stripUnprintable7kaaCharacters(SDL_GetClipboardText());
   strncpy(destination, buffer, maximumSize);
   SDL_free(buffer);
 }

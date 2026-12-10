@@ -27,6 +27,8 @@ speaking, considered to be the player's experience.
 
 - Fixed some diplomacy messages showing as accepted when they were actually
   rejected in the Russian translation.
+- Fixed potential memory corruption and crashes when selecting multiplayer join
+  by enter address option and having non-printable characters on the clipboard.
 
 
 ## [3.2.16] — 2026-12-09
