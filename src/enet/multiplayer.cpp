@@ -25,6 +25,9 @@
 #include <multiplayer.h>
 #include <string.h>
 #include <stdint.h>
+
+#include "ambition/7kaaInterface/lobby.hh"
+
 #include <dbglog.h>
 
 DBGLOG_DEFAULT_CHANNEL(MultiPlayer);
@@ -474,6 +477,8 @@ int MultiPlayer::create_session(char *sessionName, char *password, int maxPlayer
 		misc.uuid_generate_random(joined_session.session_id); // generated for LAN only
 	joined_session.address.host = host->address.host;
 	joined_session.address.port = host->address.port;
+
+	Ambition::Lobby::updateSaveFileName(&joined_session);
 
 	set_my_player_id(1);
 	player_pool[0] = &my_player; // can we skip polling players?

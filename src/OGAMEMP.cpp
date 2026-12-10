@@ -2103,6 +2103,8 @@ int Game::mp_join_session(int session_id)
 	}
 	joinSessionInitiated = true;
 
+	Ambition::Lobby::updateSaveFileName(session);
+
 	wait_time = misc.get_time()+30000; // wait for response up to 30 secs
 	while (wait_time > misc.get_time())
 	{

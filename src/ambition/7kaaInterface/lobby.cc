@@ -36,6 +36,7 @@
 #include "OCONFIG.h"
 #include "OGETA.h"
 #include "OREMOTE.h"
+#include "session_desc.h"
 
 #include "Ambition_config.hh"
 #include "Ambition_error_handling.hh"
@@ -317,6 +318,34 @@ void setPlayerName(
   const std::string name
 ) {
   playerNames.insert_or_assign(_7kaaPlayerId, name);
+}
+
+void updateSaveFileName(
+  const SessionDesc* const _7kaaSession
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  constexpr char DEFAULT_NAME[] = "MULTI.SVM";
+  if (strncmp(
+      remote.save_file_name,
+      DEFAULT_NAME,
+      std::min(sizeof(remote.save_file_name), sizeof(DEFAULT_NAME))
+    ) != 0) {
+    return;
+  }
+
+  const auto now = std::chrono::floor<std::chrono::seconds>(
+    std::chrono::system_clock::now()
+  );
+  snprintf(
+    remote.save_file_name,
+    std::min(sizeof(remote.save_file_name), sizeof(_7kaaSession->session_name)),
+    "%s-%s.SVM",
+    _7kaaSession->session_name,
+    std::format("{:%Y-%m-%d-%H-%M-%S}", now).c_str()
+  );
 }
 
 std::string versionMismatchMessage(
