@@ -335,7 +335,7 @@ AS_IF([test "$enable_curl" = yes], [
 AS_IF([test "$enable_extra_debug_symbols" = "yes"], [
   AX_CHECK_COMPILE_FLAG([-ggdb3],
     [CXXFLAGS="$CXXFLAGS -ggdb3"],
-    [CXXFLAGS="$CXXFLAGS -g"]
+    [CXXFLAGS="$CXXFLAGS -g3"]
   )
 ])
 
