@@ -29,16 +29,20 @@
 #include <numeric>
 #include <format>
 
+#define _AMBITION_IMPLEMENTATION
 #include "pragma_silence_7kaa_warnings.hh"
 #include "gettext.h"
 #include "multiplayer.h"
 #include "OCRC_STO.h"
 #include "ODYNARR.h"
 #include "OFONT.h"
+#include "OGFILE.h"
 #include "OREMOTE.h"
 #include "OWORLD.h"
 #pragma GCC diagnostic pop
 
+#include "Ambition_config.hh"
+#include "Ambition_control.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_user_interface.hh"
 
@@ -215,6 +219,41 @@ void decode7kaaMessageList(
   }
 
   _7kaaMessageList.zap();
+}
+
+void desyncDetected(
+) {
+  if (Control::shouldSave() && Control::canSave()) {
+    constexpr auto autosaveFileName = "AUTO.SVM";
+    constexpr auto beforeDesyncFileName = "before-desync.SVM";
+    Control::copySave(
+      DirectoryPath::save(autosaveFileName) / autosaveFileName,
+      DirectoryPath::save(beforeDesyncFileName) / beforeDesyncFileName
+    );
+
+    constexpr auto desyncFileName = "desync.SVM";
+    Control::saveGame(desyncFileName);
+  }
+
+  if (remote.is_host) {
+    Control::pauseGame();
+  }
+}
+
+void disconnectionDetected(
+) {
+  if (Control::shouldSave() && Control::canSave()) {
+    constexpr auto autosaveFileName = "AUTO.SVM";
+    constexpr auto beforeDisconnectionFileName = "before-disconnection.SVM";
+    Control::copySave(
+      DirectoryPath::save(autosaveFileName) / autosaveFileName,
+      DirectoryPath::save(beforeDisconnectionFileName) / beforeDisconnectionFileName
+    );
+  }
+
+  if (remote.is_host) {
+    Control::pauseGame();
+  }
 }
 
 std::chrono::hh_mm_ss<std::chrono::minutes> extractSenderTimestamp(

@@ -36,8 +36,10 @@
 #include "gettext.h"
 #include "OBOX.h"
 #include "OCONFIG.h"
+#include "OGFILE.h"
 #include "OMUSIC.h"
 #include "ONATION.h"
+#include "OREMOTE.h"
 #include "OSYS.h"
 #pragma GCC diagnostic pop
 
@@ -60,6 +62,25 @@ std::chrono::time_point<std::chrono::system_clock> lastFeedbackRequestTime(
 
 void saveFeedbackRequestTime(
 );
+
+
+bool canSave(
+) {
+  return nation_array.player_ptr;
+}
+
+void copySave(
+  std::filesystem::path source,
+  std::filesystem::path destination
+) {
+  if (std::filesystem::exists(source)) {
+    std::filesystem::copy(
+      source,
+      destination,
+      std::filesystem::copy_options::overwrite_existing
+    );
+  }
+}
 
 } // namespace Ambition::Control
 
@@ -178,6 +199,30 @@ void openFeedback(
     = "https://sourceforge.net/p/seven-kingdoms-ambition/wiki/Post-game%20Feedback/";
 
   SDL_OpenURL(FEEDBACK_URL);
+}
+
+void pauseGame(
+) {
+  if (::config.frame_speed == 0) {
+    return;
+  }
+
+  sys.set_speed(0);
+}
+
+void saveGame(
+  std::string_view fileName
+) {
+  const auto path = DirectoryPath::save(std::string{fileName}) / fileName;
+  if (std::filesystem::exists(path)) {
+    std::filesystem::remove(path);
+  }
+  game_file.save_game(fileName.data());
+}
+
+bool shouldSave(
+) {
+  return !remote.is_replay();
 }
 
 void startMusic(

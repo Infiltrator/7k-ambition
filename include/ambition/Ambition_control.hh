@@ -25,8 +25,23 @@
 
 #pragma once
 
+#include <filesystem>
+#include <string_view>
+
 
 namespace Ambition {
+
+namespace Control {
+
+bool canSave(
+);
+
+void copySave(
+  std::filesystem::path source,
+  std::filesystem::path destination
+);
+
+} // namespace Ambition::Control
 
 void requestFeedback(
 );
@@ -59,6 +74,16 @@ void openDiscord(
 );
 
 void openFeedback(
+);
+
+void pauseGame(
+);
+
+void saveGame(
+  std::string_view fileName
+);
+
+bool shouldSave(
 );
 
 void startMusic(

@@ -62,6 +62,12 @@ void decode7kaaMessageList(
   std::vector<LobbyChatMessage>& lobbyChatMessages
 );
 
+void desyncDetected(
+);
+
+void disconnectionDetected(
+);
+
 std::chrono::hh_mm_ss<std::chrono::minutes> extractSenderTimestamp(
   std::string_view sender
 );
