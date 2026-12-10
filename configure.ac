@@ -35,11 +35,6 @@ AX_CXX_COMPILE_STDCXX(20,,[mandatory])
 
 CXXFLAGS="$CXXFLAGS -Wall"
 
-AX_CHECK_COMPILE_FLAG([-ggdb3],
-  [CXXFLAGS="$CXXFLAGS -ggdb3"],
-  [CXXFLAGS="$CXXFLAGS -g"]
-)
-
 AX_CHECK_COMPILE_FLAG([-Werror=implicit-fallthrough],
   [CXXFLAGS="$CXXFLAGS -Werror=implicit-fallthrough"]
 )
@@ -187,6 +182,14 @@ AC_ARG_ENABLE([warnings],
   [], [silence_7kaa_warnings=yes]
 )
 
+AC_ARG_ENABLE([extra-debug-symbols],
+  AS_HELP_STRING(
+    [--enable-extra-debug-symbols],
+    [Set debug symbol level to the highest (-ggdb3 or -g3)]
+  ),
+  [], [enable_extra_debug_symbols=no]
+)
+
 AC_ARG_ENABLE([optimisation],
   AS_HELP_STRING([--disable-optimisation], [Set optimisation level to -O0]),
   [], [enable_optimisation=yes]
@@ -327,6 +330,13 @@ AS_IF([test "$enable_curl" = yes], [
   ])
 
   LIBS="$LIBS $CURL_LIBS"
+])
+
+AS_IF([test "$enable_extra_debug_symbols" = "yes"], [
+  AX_CHECK_COMPILE_FLAG([-ggdb3],
+    [CXXFLAGS="$CXXFLAGS -ggdb3"],
+    [CXXFLAGS="$CXXFLAGS -g"]
+  )
 ])
 
 AS_IF([test "$enable_optimisation" = "no"], [
@@ -509,6 +519,7 @@ echo
 AC_MSG_NOTICE([x86 asm: $enable_asm])
 AC_MSG_NOTICE([multiplayer: menu=$enable_multiplayer curl=$enable_curl enet=$enable_enet fpu=$fpu_type])
 AC_MSG_NOTICE([warnings in 7kaa code silenced: $silence_7kaa_warnings])
+AC_MSG_NOTICE([extra debugging symbols enabled: $enable_extra_debug_symbols])
 AC_MSG_NOTICE([optimisation enabled: $enable_optimisation])
 AS_IF([test "$enable_optimisation" = "no"], [
   AC_MSG_WARN([Optimisation will be disabled.  This is know to cause desyncs in\
