@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include <SDL2/SDL_keycode.h>
+
 class Firm;
 class FirmHarbor;
 class GetA;
@@ -64,6 +66,10 @@ enum class Action {
   Town_Train_Artisan,
   Town_Train_Researcher,
   Town_Train_Spy,
+
+  Market_Hire_Caravan,
+
+  Caravan_Clone,
 
   Building_Mobilise_All,
 };
@@ -225,7 +231,8 @@ bool enterStealReportConfirmationMenu(
 );
 
 unsigned int getKeyEvent(
-  const Action action
+  const Action action,
+  const unsigned int _7kaaKeyEvent = SDLK_UNKNOWN
 );
 
 unsigned int getTrainingKeyEvent(

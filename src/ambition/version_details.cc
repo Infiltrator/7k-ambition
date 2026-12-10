@@ -21,6 +21,12 @@ std::vector<VersionUpdates> getVersionDetails(
   {
     .identifier = IDENTIFIER_PREVIEW,
     .sections = {
+      {
+        .heading = HEADING_ADDED,
+        .items = {
+          _("Added `KEYEVENT_ _MARKET_ _HIRE_ _CARAVAN` and `KEYEVENT_ _CARAVAN_ _CLONE` events for binding the hotkeys for hiring and cloning caravans, both defaulting to `R`.  Both of these used to use the `KEYEVENT_ _FIRM_ _PATROL` event."),
+        },
+      },
     },
   },
   {
