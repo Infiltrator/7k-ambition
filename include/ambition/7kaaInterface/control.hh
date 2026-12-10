@@ -39,6 +39,9 @@ void copyMapIdToClipboard(
 void desyncDetected(
 );
 
+void disconnectionDetected(
+);
+
 void delayFrame(
   const unsigned long long int deadlineSdlTicks64 = 0
 );

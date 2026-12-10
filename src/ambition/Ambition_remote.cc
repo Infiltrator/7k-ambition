@@ -240,6 +240,22 @@ void desyncDetected(
   }
 }
 
+void disconnectionDetected(
+) {
+  if (Control::shouldSave() && Control::canSave()) {
+    constexpr auto autosaveFileName = "AUTO.SVM";
+    constexpr auto beforeDisconnectionFileName = "before-disconnection.SVM";
+    Control::copySave(
+      DirectoryPath::save(autosaveFileName) / autosaveFileName,
+      DirectoryPath::save(beforeDisconnectionFileName) / beforeDisconnectionFileName
+    );
+  }
+
+  if (remote.is_host) {
+    Control::pauseGame();
+  }
+}
+
 std::chrono::hh_mm_ss<std::chrono::minutes> extractSenderTimestamp(
   std::string_view sender
 ) {

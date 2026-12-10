@@ -65,6 +65,9 @@ void decode7kaaMessageList(
 void desyncDetected(
 );
 
+void disconnectionDetected(
+);
+
 std::chrono::hh_mm_ss<std::chrono::minutes> extractSenderTimestamp(
   std::string_view sender
 );

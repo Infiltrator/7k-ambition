@@ -26,6 +26,7 @@ std::vector<VersionUpdates> getVersionDetails(
         .items = {
           _("Automatically pause when a desync is detected in multiplayer, to allow for an opportunity to save and a decision on what to do next."),
           _("When a desync is detected the current game is saved to \"desync.SVM\" and the last autosave is copied to \"before-desync.SVM\".  Please provide these when reporting a desync."),
+          _("Automatically pause and copy last autosave to \"before-disconnection.SVM\" when a disconnection is detected in multiplayer."),
           _("Added `KEYEVENT_ _MARKET_ _HIRE_ _CARAVAN` and `KEYEVENT_ _CARAVAN_ _CLONE` events for binding the hotkeys for hiring and cloning caravans, both defaulting to `R`.  Both of these used to use the `KEYEVENT_ _FIRM_ _PATROL` event."),
         },
       },

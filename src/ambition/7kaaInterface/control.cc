@@ -91,6 +91,15 @@ void desyncDetected(
   Ambition::Remote::desyncDetected();
 }
 
+void disconnectionDetected(
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Remote::disconnectionDetected();
+}
+
 void delayFrame(
   const unsigned long long int deadlineSdlTicks64
 ) {

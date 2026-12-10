@@ -1432,6 +1432,8 @@ int Sys::is_mp_sync(int *unreadyPlayerFlag)
    {
       if ( !ec_remote.is_player_valid(nationRecno) )
       {
+			Ambition::Control::disconnectionDetected();
+
          DEBUG_LOG("Connection Lost");
          DEBUG_LOG(nationRecno);
 
