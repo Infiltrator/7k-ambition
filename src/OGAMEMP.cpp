@@ -4258,7 +4258,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 		else
 		{
 			FilePath full_path(Ambition::Config::saveDirectoryPath(".RPL").c_str());
-			full_path += "NONAME.RPL";
+			full_path += Ambition::Control::replayWriteFileName("NONAME.RPL").c_str();
 			if( !full_path.error_flag )
 				remote.replay.open_write(full_path, nationPara, playerCount);
 		}

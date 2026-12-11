@@ -36,6 +36,8 @@ speaking, considered to be the player's experience.
 - The default save game file name for multiplayer is now set to the name of the
   session, followed by the joining date and time, if the name is left as the
   default "MULTI".
+- The replay file name is now the same as the save game file name (with a .RPL
+  extension instead of .SVM).
 
 
 ## [3.2.16] — 2026-12-09

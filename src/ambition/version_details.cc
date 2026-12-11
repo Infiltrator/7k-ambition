@@ -42,6 +42,7 @@ std::vector<VersionUpdates> getVersionDetails(
         .heading = HEADING_CHANGED,
         .items = {
           _("The default save game file name for multiplayer is now set to the name of the session, followed by the joining date and time, if the name is left as the default \"MULTI\"."),
+          _("The replay file name is now the same as the save game file name (with a .RPL extension instead of .SVM)."),
         },
       },
     },

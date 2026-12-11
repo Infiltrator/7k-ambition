@@ -253,6 +253,21 @@ bool preventReplaySetStopPickupDesync(
   );
 }
 
+std::string replayWriteFileName(
+  const char* const _7kaaCalculation
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return _7kaaCalculation;
+  }
+
+  std::string fileName = remote.save_file_name;
+  const auto position = fileName.rfind(".SVM");
+  assume(position != std::string::npos);
+  fileName.replace(position, 4, ".RPL");
+
+  return fileName;
+}
+
 void requestFeedback(
 ) {
   Ambition::requestFeedback();
