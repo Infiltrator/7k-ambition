@@ -23,6 +23,11 @@ speaking, considered to be the player's experience.
   binding the hotkeys for hiring and cloning caravans, both defaulting to `R`.
   Both of these used to use the `KEYEVENT_FIRM_PATROL` event.
 
+### Fixed
+
+- Fixed some diplomacy messages showing as accepted when they were actually
+  rejected in the Russian translation.
+
 
 ## [3.2.16] — 2026-12-09
 

@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:49+1000\n"
-"PO-Revision-Date: 2026-12-07 18:37+1000\n"
+"POT-Creation-Date: 2026-12-11 15:00+1000\n"
+"PO-Revision-Date: 2026-12-11 15:06+1000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ru\n"
@@ -715,6 +715,15 @@ msgstr "Удалено"
 #: src/ambition/version_details.cc
 msgid "Preview Version -- not yet released"
 msgstr "Предварительная версия — ещё не выпущена"
+
+#: src/ambition/version_details.cc
+msgid ""
+"Fixed some diplomacy messages showing as accepted when they were actually "
+"rejected in the Russian translation."
+msgstr ""
+"Исправлена ошибка в русском переводе, из-за которой некоторые "
+"дипломатические сообщения отображались как принятые, хотя на самом деле были "
+"отклонены."
 
 #: src/ambition/version_details.cc
 msgid "Fixed a crash when loading multiplayer games."
@@ -7086,7 +7095,7 @@ msgstr "Королевство %s%s принимает ваш предложен
 #: src/OTALKENG.cpp:248
 #, c-format
 msgid "%s's Kingdom%s rejects your proposed trade treaty."
-msgstr "Королевство %s%s принимает предложенный вами торговый договор."
+msgstr "Королевство %s%s отклоняет предложенный вами торговый договор."
 
 #. TRANSLATORS: <King>'s Kingdom<Color> rejects your proposed friendly treaty.
 #: src/OTALKENG.cpp:253
@@ -7098,7 +7107,7 @@ msgstr "Королевство %s%s отклоняет предложенный 
 #: src/OTALKENG.cpp:258
 #, c-format
 msgid "%s's Kingdom%s rejects your proposed alliance treaty."
-msgstr "Королевство %s%s принимает ваш предложенный договор о союзе."
+msgstr "Королевство %s%s отклоняет ваш предложенный договор о союзе."
 
 #. TRANSLATORS: You accept the trade treaty proposed by <King>'s Kingdom<Color>.
 #: src/OTALKENG.cpp:269
