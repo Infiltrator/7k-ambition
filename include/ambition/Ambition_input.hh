@@ -174,6 +174,11 @@ bool detectScroll(
   const PageSize horizontalMaximum = []() { return 1000000; }
 );
 
+char* stripUnprintable7kaaCharacters(
+  char* const input
+);
+
+
 } // namespace Ambition::Input
 
 } // namespace Ambition

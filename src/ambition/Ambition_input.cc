@@ -1,7 +1,7 @@
 /*
  * Seven Kingdoms: Ambition
  *
- * Copyright 2025 Tim Sviridov
+ * Copyright 2025–2026 Tim Sviridov
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -140,6 +140,24 @@ bool detectScroll(
   }
 
   return actionExecuted;
+}
+
+char* stripUnprintable7kaaCharacters(
+  char* const input
+) {
+  const auto length = strlen(input);
+  for(auto readIndex = 0u, writeIndex = readIndex;
+      readIndex < length;
+      readIndex++
+  ) {
+    const auto character = input[readIndex];
+    if (character > 0 && character < ' ') {
+      continue;
+    }
+    input[writeIndex] = input[readIndex];
+    writeIndex++;
+  }
+  return input;
 }
 
 } // namespace Ambition::Input

@@ -234,10 +234,6 @@ void detectStealReportConfirmationMenu(
   const short _7kaaNationRecordNumber
 );
 
-char* stripUnprintable7kaaCharacters(
-  char* input
-);
-
 
 void calculateBuildingLocation(
   const int baseX,
@@ -541,7 +537,8 @@ bool detectClipboardKeys(
   }
 
   if (key == 'v') {
-    const auto buffer = stripUnprintable7kaaCharacters(SDL_GetClipboardText());
+    const auto buffer
+      = Ambition::Input::stripUnprintable7kaaCharacters(SDL_GetClipboardText());
     const auto fieldLength = strlen(textField->input_field);
     const auto remainingLength = textField->field_len - fieldLength;
     const auto charactersToInsert = std::min(remainingLength, strlen(buffer));
@@ -1342,24 +1339,6 @@ void detectStealReportConfirmationMenu(
       = Ambition::UserInterface::BuildingMenu::_7kaa;
     info.disp();
   }
-}
-
-char* stripUnprintable7kaaCharacters(
-  char* input
-) {
-  const auto length = strlen(input);
-  for(auto readIndex = 0u, writeIndex = readIndex;
-      readIndex < length;
-      readIndex++
-  ) {
-    const auto character = input[readIndex];
-    if (character > 0 && character < ' ') {
-      continue;
-    }
-    input[writeIndex] = input[readIndex];
-    writeIndex++;
-  }
-  return input;
 }
 
 } // namespace _7kaaAmbitionInterface::Input
