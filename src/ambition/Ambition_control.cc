@@ -188,15 +188,14 @@ void migrateLocalDataDirectories(
 
 void openDiscord(
 ) {
-  constexpr auto DISCORD_INVITATION_URL = "https://discord.gg/xJs99xK38G";
+  constexpr auto DISCORD_INVITATION_URL = "https://7k-ambition.com/discord";
 
   SDL_OpenURL(DISCORD_INVITATION_URL);
 }
 
 void openFeedback(
 ) {
-  constexpr auto FEEDBACK_URL
-    = "https://sourceforge.net/p/seven-kingdoms-ambition/wiki/Post-game%20Feedback/";
+  constexpr auto FEEDBACK_URL = "https://7k-ambition.com/feedback";
 
   SDL_OpenURL(FEEDBACK_URL);
 }
