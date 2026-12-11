@@ -25,6 +25,8 @@
 
 #include "Ambition_trade.hh"
 
+#include <algorithm>
+
 #define _AMBITION_IMPLEMENTATION
 #include "pragma_silence_7kaa_warnings.hh"
 #include "gettext.h"
@@ -71,14 +73,10 @@ void checkCaravanForReplacement(
    */
   constexpr auto NO_MARKET_STOPS_HIT_POINT_REPLACEMENT_THRESHOLD = 0.8;
 
-  auto hasMarketStops = false;
-  for (auto i = 0; i < MAX_STOP_FOR_CARAVAN; i++) {
-    const auto& tradeStop = _7kaaCaravan->stop_array[i];
-    if (tradeStop.firm_id == FIRM_MARKET) {
-      hasMarketStops = true;
-      break;
-    }
-  }
+  const auto hasMarketStops = std::ranges::any_of(
+    _7kaaCaravan->stop_array,
+    [](const auto& tradeStop) { return tradeStop.firm_id == FIRM_MARKET; }
+  );
 
   if (hasMarketStops) {
     const auto& currentDestination

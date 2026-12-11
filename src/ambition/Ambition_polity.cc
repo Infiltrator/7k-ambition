@@ -263,19 +263,19 @@ unsigned long int Polity::nonSpyGeneralCount(
 void Polity::processIdleCaravan(
   UnitCaravan* _7kaaCaravan
 ) {
-  if (_7kaaCaravansToCloneRecordNumbers.empty()) {
-    return;
-  }
-
   if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravan->sprite_recno)) {
     if (!Utility::contains(
         _7kaaCaravansToCloneRecordNumbers,
         _7kaaCaravan->sprite_recno
       )
     ) {
-      _7kaaCaravan->resign(COMMAND_PLAYER);
       _7kaaCaravansToRetireRecordNumbers.erase(_7kaaCaravan->sprite_recno);
+      _7kaaCaravan->resign(COMMAND_PLAYER);
     }
+    return;
+  }
+
+  if (_7kaaCaravansToCloneRecordNumbers.empty()) {
     return;
   }
 
@@ -287,45 +287,12 @@ void Polity::processIdleCaravan(
   }
 
   _7kaaCaravan->copy_route(_7kaaCaravanToCopyRecordNumber, COMMAND_PLAYER);
-
-  if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravanToCopyRecordNumber)
-    && !Utility::contains(
-      _7kaaCaravansToCloneRecordNumbers,
-      _7kaaCaravanToCopyRecordNumber
-    )
-  ) {
-    auto _7kaaCaravanToRetire = dynamic_cast<UnitCaravan*>(
-      unit_array[_7kaaCaravanToCopyRecordNumber]
-    );
-    assume(_7kaaCaravanToRetire);
-    replaceCaravan(_7kaaCaravanToRetire);
-  }
 }
 
 void Polity::replaceCaravan(
   UnitCaravan* _7kaaCaravan
 ) {
-  if (Utility::contains(
-      _7kaaCaravansToCloneRecordNumbers,
-      _7kaaCaravan->sprite_recno
-    )
-  ) {
-    return;
-  }
-
   if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravan->sprite_recno)) {
-    auto carriedGoodCount = 0;
-    for (int i = PICK_UP_RAW_FIRST; i < MAX_PICK_UP_GOODS; i++) {
-      carriedGoodCount += _7kaaCaravan->carrying_qty(i);
-    }
-
-    if (carriedGoodCount == 0) {
-      if (unit_array.selected_recno == _7kaaCaravan->sprite_recno) {
-        unit_array.selected_recno = 0;
-        info.disp();
-      }
-      _7kaaCaravan->resign(COMMAND_PLAYER);
-    }
     return;
   }
 
@@ -342,6 +309,41 @@ void Polity::setResearchTarget(
   const int target
 ) {
   _researchTarget = target;
+}
+
+void Polity::validate7kaaCaravanRecordNumbers(
+  bool purgeAll
+) {
+  if (purgeAll) {
+    _7kaaCaravansToCloneRecordNumbers.clear();
+    _7kaaCaravansToRetireRecordNumbers.clear();
+    return;
+  }
+
+  const auto _7kaaNationRecordNumber = _7kaaRecordNumber;
+  const auto _7kaaCaravanRecordNumberInvalid = [_7kaaNationRecordNumber](
+    const short _7kaaCaravanRecordNumber
+  ) {
+    if (unit_array.is_deleted(_7kaaCaravanRecordNumber)) {
+      return true;
+    }
+    const auto _7kaaUnit = unit_array[_7kaaCaravanRecordNumber];
+    assume(_7kaaUnit);
+    return (
+      _7kaaUnit->nation_recno != _7kaaNationRecordNumber
+      || _7kaaUnit->unit_id != UNIT_CARAVAN
+    );
+  };
+
+  std::erase_if(
+    _7kaaCaravansToCloneRecordNumbers,
+    _7kaaCaravanRecordNumberInvalid
+  );
+
+  std::erase_if(
+    _7kaaCaravansToRetireRecordNumbers,
+    _7kaaCaravanRecordNumberInvalid
+  );
 }
 
 } // namespace Ambition
