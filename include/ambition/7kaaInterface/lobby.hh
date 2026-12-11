@@ -29,6 +29,7 @@
 
 class DynArray;
 class GetA;
+struct SessionDesc;
 
 
 namespace _7kaaAmbitionInterface::Lobby {
@@ -104,6 +105,10 @@ void sendPlayerNotification(
 void setPlayerName(
   const unsigned int _7kaaPlayerId,
   const std::string name
+);
+
+void updateSaveFileName(
+  const SessionDesc* const _7kaaSession
 );
 
 std::string versionMismatchMessage(

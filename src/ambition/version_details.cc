@@ -38,6 +38,14 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Fixed potential memory corruption and crashes when pasting long text."),
         },
       },
+      {
+        .heading = HEADING_CHANGED,
+        .items = {
+          _("The default save game file name for multiplayer is now set to the name of the session, followed by the joining date and time, if the name is left as the default \"MULTI\"."),
+          _("The replay file name is now the same as the save game file name (with a .RPL extension instead of .SVM)."),
+          _("Pressing `R` on the main menu will load the newest replay file instead of \"NONAME.RPL\".  Old replay files can be force-viewed by updating their file timestamps.  In future, there will be a list for selecting a replay file."),
+        },
+      },
     },
   },
   {

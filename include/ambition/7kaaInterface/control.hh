@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include <string>
+
 class FirmCamp;
 class UnitCaravan;
 class UnitMarine;
@@ -95,6 +97,14 @@ bool preventReplaySetStopPickupDesync(
 bool preventReplaySetStopPickupDesync(
   const UnitMarine* _7kaaTradeShip,
   const int _7kaaStopId
+);
+
+std::string replayReadFileName(
+  const char* const _7kaaCalculation
+);
+
+std::string replayWriteFileName(
+  const char* const _7kaaCalculation
 );
 
 void requestFeedback(

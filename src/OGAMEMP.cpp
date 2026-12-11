@@ -2103,6 +2103,8 @@ int Game::mp_join_session(int session_id)
 	}
 	joinSessionInitiated = true;
 
+	Ambition::Lobby::updateSaveFileName(session);
+
 	wait_time = misc.get_time()+30000; // wait for response up to 30 secs
 	while (wait_time > misc.get_time())
 	{
@@ -4256,7 +4258,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 		else
 		{
 			FilePath full_path(Ambition::Config::saveDirectoryPath(".RPL").c_str());
-			full_path += "NONAME.RPL";
+			full_path += Ambition::Control::replayWriteFileName("NONAME.RPL").c_str();
 			if( !full_path.error_flag )
 				remote.replay.open_write(full_path, nationPara, playerCount);
 		}
