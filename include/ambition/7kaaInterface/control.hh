@@ -99,6 +99,10 @@ bool preventReplaySetStopPickupDesync(
   const int _7kaaStopId
 );
 
+std::string replayReadFileName(
+  const char* const _7kaaCalculation
+);
+
 std::string replayWriteFileName(
   const char* const _7kaaCalculation
 );

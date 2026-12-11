@@ -460,6 +460,11 @@ std::filesystem::path multiplayerSave(
   return std::filesystem::path(sys.dir_config) / "save" / "multiplayer" / "";
 }
 
+std::filesystem::path replay(
+) {
+  return multiplayerSave();
+}
+
 std::filesystem::path save(
   const std::string filename
 ) {

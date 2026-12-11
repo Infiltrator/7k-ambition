@@ -672,7 +672,7 @@ void Battle::run_replay()
 	FilePath full_path(Ambition::Config::saveDirectoryPath(".RPL").c_str());
 	Config tmpConfig = config;
 
-	full_path += "NONAME.RPL";
+	full_path += Ambition::Control::replayReadFileName("NONAME.RPL").c_str();
 	if( full_path.error_flag )
 		return;
 

@@ -253,6 +253,37 @@ bool preventReplaySetStopPickupDesync(
   );
 }
 
+std::string replayReadFileName(
+  const char* const _7kaaCalculation
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return _7kaaCalculation;
+  }
+
+  std::optional<std::string> newestFile;
+  std::filesystem::file_time_type newestTime{};
+
+  for (const auto& entry
+         : std::filesystem::directory_iterator(
+           Ambition::DirectoryPath::multiplayerSave()
+         )
+  ) {
+    if (!entry.is_regular_file()
+      || entry.path().extension() != ".RPL"
+    ) {
+      continue;
+    }
+
+    const auto modifiedTime = entry.last_write_time();
+    if (!newestFile || modifiedTime > newestTime) {
+      newestTime = modifiedTime;
+      newestFile = entry.path().filename();
+    }
+  }
+
+  return newestFile.value_or(_7kaaCalculation);
+}
+
 std::string replayWriteFileName(
   const char* const _7kaaCalculation
 ) {

@@ -38,6 +38,9 @@ speaking, considered to be the player's experience.
   default "MULTI".
 - The replay file name is now the same as the save game file name (with a .RPL
   extension instead of .SVM).
+- Pressing `R` on the main menu will load the newest replay file instead of
+  "NONAME.RPL".  Old replay files can be force-viewed by updating their file
+  timestamps.  In future, there will be a list for selecting a replay file.
 
 
 ## [3.2.16] — 2026-12-09
