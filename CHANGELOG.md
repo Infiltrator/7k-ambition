@@ -41,6 +41,7 @@ speaking, considered to be the player's experience.
 
 ### Changed
 
+- Updated the game icon to the new one, thanks to MegasX.
 - The game will prevent you from readying up in the multiplayer lobby if any
   player information is missing (players showing as ?anonymous?), in order to
   prevent a crash when the game starts with missing player information.
