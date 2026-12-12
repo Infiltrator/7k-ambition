@@ -12,13 +12,13 @@ speaking, considered to be the player's experience.
 
 ### Added
 
-- Automatically pause when a desync is detected in multiplayer, to allow for an
-  opportunity to save and a decision on what to do next.
-- When a desync is detected the current game is saved to "desync.SVM" and the
-  last autosave is copied to "before-desync.SVM".  Please provide these when
-  reporting a desync.
-- Automatically pause and copy last autosave to "before-disconnection.SVM" when
-  a disconnection is detected in multiplayer.
+- The game will automatically pause when a desync is detected in multiplayer, to
+  allow for an opportunity to save and a decision on what to do next.
+- When a desync is detected the current game will be saved to "desync.SVM" and
+  the last autosave will be copied to "before-desync.SVM".  Please provide these
+  when reporting a desync.
+- The game will automatically pause and copy the last autosave to
+  "before-disconnection.SVM" when a disconnection is detected in multiplayer.
 - Added `KEYEVENT_MARKET_HIRE_CARAVAN` and `KEYEVENT_CARAVAN_CLONE` events for
   binding the hotkeys for hiring and cloning caravans, both defaulting to `R`.
   Both of these used to use the `KEYEVENT_FIRM_PATROL` event.
