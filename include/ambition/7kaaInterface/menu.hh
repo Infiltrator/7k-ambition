@@ -45,6 +45,10 @@ int civilisationSelectionButtonCount(
   const int _7kaaCalculation
 );
 
+void displayReplayFileName(
+  const std::string filename
+);
+
 void initialiseRandomCivilisationSelectionButton(
   bool multiplayer,
   ButtonCustomGroup& _7kaaButtonGroup,

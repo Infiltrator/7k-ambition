@@ -29,11 +29,14 @@
 #include <SDL2/SDL_clipboard.h>
 
 #include "ConfigAdv.h"
+#include "gettext.h"
 #include "GAMEDEF.h"
+#include "OBOX.h"
 
 #include "Ambition_config.hh"
 #include "Ambition_user_interface.hh"
 #include "Ambition_vga.hh"
+#include "format.hh"
 
 
 namespace _7kaaAmbitionInterface::Menu {
@@ -86,6 +89,21 @@ int civilisationSelectionButtonCount(
   }
 
   return RANDOM_CIVILISATION_INDEX + 1;
+}
+
+void displayReplayFileName(
+  const std::string filename
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  box.msg(
+    format(
+      _("Loading replay %s"),
+      std::filesystem::path{filename}.filename().c_str()
+    ).c_str()
+  );
 }
 
 void initialiseRandomCivilisationSelectionButton(

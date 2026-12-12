@@ -28,6 +28,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("When a desync is detected the current game will be saved to \"desync.SVM\" and the last autosave will be copied to \"before-desync.SVM\".  Please provide these when reporting a desync."),
           _("The game will automatically pause and copy the last autosave to \"before-disconnection.SVM\" when a disconnection is detected in multiplayer."),
           _("Added `KEYEVENT_ _MARKET_ _HIRE_ _CARAVAN` and `KEYEVENT_ _CARAVAN_ _CLONE` events for binding the hotkeys for hiring and cloning caravans, both defaulting to `R`.  Both of these used to use the `KEYEVENT_ _FIRM_ _PATROL` event."),
+          _("The name of the replay file loaded is displayed just before it is run, to provide certainty about which replay is being run."),
         },
       },
       {

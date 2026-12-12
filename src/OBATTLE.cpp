@@ -22,6 +22,7 @@
 //Description : Battle Object
 
 #include "ambition/7kaaInterface/control.hh"
+#include "ambition/7kaaInterface/menu.hh"
 
 #include <OSYS.h>
 #include <OWORLD.h>
@@ -678,6 +679,8 @@ void Battle::run_replay()
 
 	if( !remote.init_replay_load(full_path, mpGame, &mpPlayerCount) )
 		return;
+
+	Ambition::Menu::displayReplayFileName(full_path.str_buf);
 
 	game.init();
 	game.game_mode = GAME_DEMO;
