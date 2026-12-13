@@ -33,6 +33,7 @@
 #include "gettext.h"
 #include "KEY.h"
 #include "multiplayer.h"
+#include "OBOX.h"
 #include "OCONFIG.h"
 #include "OGETA.h"
 #include "OREMOTE.h"
@@ -98,6 +99,11 @@ std::map<
   std::string
 > playerNames;
 
+
+bool playerInformationMissing(
+  const PID_TYPE* const playerIds,
+  const int playerCount
+);
 
 void updateChatHistoryScrollbar(
 );
@@ -256,6 +262,64 @@ void initialiseChatMessaging(
   );
 }
 
+bool readyPossible(
+  const PID_TYPE* const playerIds,
+  const int playerCount
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return true;
+  }
+
+  if (playerInformationMissing(playerIds, playerCount)) {
+    if (remote.is_host) {
+      box.msg(
+        _(
+          "Unable to start the game with missing player information"
+          " (?anonymous?).  Ask these players to leave and rejoin."
+        )
+      );
+    } else {
+      box.msg(
+        _(
+          "Unable to start the game with missing player information"
+          " (?anonymous?).  Try leaving and rejoining."
+        )
+      );
+    }
+    return false;
+  }
+
+  return true;
+}
+
+void recheckPlayerInformation(
+  const PID_TYPE* const playerIds,
+  const int playerCount,
+  int& readyFlag,
+  char* const playersReady,
+  long& refreshFlag
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  if (playerInformationMissing(playerIds, playerCount)) {
+    auto playerId = 0;
+    for(playerId = 0;
+        playerId < playerCount
+          && playerIds[playerId] != mp_obj.get_my_player_id();
+        playerId++);
+    assume(playerId < playerCount);
+
+    playersReady[playerId] = readyFlag = false;
+
+    constexpr auto MGOPTION_PLAYERS = 0x1 << 0;
+    refreshFlag |= MGOPTION_PLAYERS;
+
+    Ambition::Remote::sendPlayerUnready();
+  }
+}
+
 void removePlayerName(
   const unsigned int _7kaaPlayerId
 ) {
@@ -361,6 +425,23 @@ std::string versionMismatchMessage(
 }
 
 /* Private functions. */
+
+bool playerInformationMissing(
+  const PID_TYPE* const playerIds,
+  const int playerCount
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  for (auto i = 0; i < playerCount; ++i) {
+    const auto playerInformation = mp_obj.search_player(playerIds[i]);
+    if (!playerInformation) {
+      return true;
+    }
+  }
+  return false;
+}
 
 void updateChatHistoryScrollbar(
 ) {

@@ -108,6 +108,9 @@ void sendLobbyChatMessage(
   std::vector<LobbyChatMessage>& messageList
 );
 
+void sendPlayerUnready(
+);
+
 } // namespace Ambition::Remote
 
 } // namespace Ambition

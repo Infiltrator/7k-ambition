@@ -3269,6 +3269,8 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 
 							regPlayerCount++;
 							mRefreshFlag |= MGOPTION_PLAYERS;
+
+							Ambition::Lobby::recheckPlayerInformation(regPlayerId, regPlayerCount, selfReadyFlag, playerReadyFlag, mRefreshFlag);
 						}
 					}
 					break;
@@ -3298,6 +3300,8 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 						if( p == regPlayerCount )
 							regPlayerCount++;
 						mRefreshFlag |= MGOPTION_PLAYERS;
+
+						Ambition::Lobby::recheckPlayerInformation(regPlayerId, regPlayerCount, selfReadyFlag, playerReadyFlag, mRefreshFlag);
 					}
 					break;
 				case MPMSG_ACQUIRE_RACE:
@@ -3474,6 +3478,8 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 						playerRace[regPlayerCount] = 0;
 						playerBalance[regPlayerCount] = PLAYER_RATIO_CDROM;
 						++regPlayerCount;
+
+						Ambition::Lobby::recheckPlayerInformation(regPlayerId, regPlayerCount, selfReadyFlag, playerReadyFlag, mRefreshFlag);
 					}
 					break;
 				case MPMSG_PLAYER_DISCONNECT:
@@ -3956,7 +3962,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 
 		// --------- detect ready button button --------//
 
-		if( readyButton.detect() )
+		if( readyButton.detect() && Ambition::Lobby::readyPossible(regPlayerId, regPlayerCount) )
 		{
 			mRefreshFlag |= MGOPTION_PLAYERS;
 			for(p = 0; p < regPlayerCount && regPlayerId[p] != mp_obj.get_my_player_id(); ++p);
@@ -5211,6 +5217,8 @@ int Game::mp_select_load_option(char *fileName)
 
 							regPlayerCount++;
 							mRefreshFlag |= MGOPTION_PLAYERS;
+
+							Ambition::Lobby::recheckPlayerInformation(regPlayerId, regPlayerCount, selfReadyFlag, playerReadyFlag, mRefreshFlag);
 						}
 					}
 					break;
@@ -5231,6 +5239,8 @@ int Game::mp_select_load_option(char *fileName)
 						if( p >= regPlayerCount )
 							regPlayerCount++;
 						mRefreshFlag |= MGOPTION_PLAYERS;
+
+						Ambition::Lobby::recheckPlayerInformation(regPlayerId, regPlayerCount, selfReadyFlag, playerReadyFlag, mRefreshFlag);
 					}
 					break;
 				case MPMSG_PLAYER_READY:
@@ -5308,6 +5318,8 @@ int Game::mp_select_load_option(char *fileName)
 						playerRace[regPlayerCount] = 0;
 						playerBalance[regPlayerCount] = PLAYER_RATIO_CDROM;
 						++regPlayerCount;
+
+						Ambition::Lobby::recheckPlayerInformation(regPlayerId, regPlayerCount, selfReadyFlag, playerReadyFlag, mRefreshFlag);
 					}
 					break;
 				case MPMSG_PLAYER_DISCONNECT:
@@ -5394,7 +5406,7 @@ int Game::mp_select_load_option(char *fileName)
 
 		unsigned keyCode;
 
-		if( readyButton.detect() )
+		if( readyButton.detect() && Ambition::Lobby::readyPossible(regPlayerId, regPlayerCount) )
 		{
 			mRefreshFlag |= MGOPTION_PLAYERS;
 			for(p = 0; p < regPlayerCount && regPlayerId[p] != mp_obj.get_my_player_id(); ++p);
