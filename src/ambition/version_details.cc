@@ -45,6 +45,7 @@ std::vector<VersionUpdates> getVersionDetails(
       {
         .heading = HEADING_CHANGED,
         .items = {
+          _("The game will prevent you from readying up in the multiplayer lobby if any player information is missing (players showing as ?anonymous?), in order to prevent a crash when the game starts with missing player information."),
           _("The default save game file name for multiplayer is now set to the name of the session, followed by the joining date and time, if the name is left as the default \"MULTI\"."),
           _("The replay file name is now the same as the save game file name (with a .RPL extension instead of .SVM)."),
           _("Pressing `R` on the main menu will load the newest replay file instead of \"NONAME.RPL\".  Old replay files can be force-viewed by updating their file timestamps.  In future, there will be a list for selecting a replay file."),

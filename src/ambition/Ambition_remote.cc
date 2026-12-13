@@ -51,7 +51,7 @@ namespace Ambition {
 
 namespace Remote {
 
-/* This has to be the exact same as the definitions in OGAMEMP.cpp.
+/* These have to be the exact same as the definitions in OGAMEMP.cpp.
  *
  * Why not just have one definition in a header file to be included instead of
  * multiple definitions in multiple source files, you ask?  Yes.
@@ -69,6 +69,16 @@ struct MpStructChatMsg {
   ) : msg_id(CHAT_MESSAGE_ID) {
     std::snprintf(sender, sizeof(sender), "%s", fromName.c_str());
     std::snprintf(content, sizeof(content), "%s", message.c_str());
+  }
+};
+constexpr auto UNREADY_MESSAGE_ID = 0x1f5a0015;
+struct MpStructPlayerUnready {
+  uint32_t msg_id;
+  PID_TYPE playerId;
+  MpStructPlayerUnready(
+    PID_TYPE playerId
+  ) : msg_id(UNREADY_MESSAGE_ID),
+      playerId(playerId) {
   }
 };
 
@@ -432,6 +442,12 @@ void sendLobbyChatMessage(
     message.rebuildContents();
     messageList.push_back(message);
   }
+}
+
+void sendPlayerUnready(
+) {
+  MpStructPlayerUnready msgUnready{mp_obj.get_my_player_id()};
+  mp_obj.send(BROADCAST_PID, &msgUnready, sizeof(msgUnready));
 }
 
 /* Private functions. */

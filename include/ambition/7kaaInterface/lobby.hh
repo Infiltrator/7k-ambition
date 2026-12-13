@@ -27,6 +27,8 @@
 
 #include <string>
 
+#include "MPTYPES.h"
+
 class DynArray;
 class GetA;
 struct SessionDesc;
@@ -81,6 +83,19 @@ void displayMessageField(
 
 void initialiseChatMessaging(
   GetA& _7kaaInputField
+);
+
+bool readyPossible(
+  const PID_TYPE* const playerIds,
+  const int playerCount
+);
+
+void recheckPlayerInformation(
+  const PID_TYPE* const playerIds,
+  const int playerCount,
+  int& readyFlag,
+  char* const playersReady,
+  long& refreshFlag
 );
 
 void removePlayerName(
