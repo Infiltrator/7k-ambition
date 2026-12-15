@@ -277,7 +277,7 @@ std::string replayReadFileName(
     const auto modifiedTime = entry.last_write_time();
     if (!newestFile || modifiedTime > newestTime) {
       newestTime = modifiedTime;
-      newestFile = entry.path().filename();
+      newestFile = entry.path().filename().string();
     }
   }
 
