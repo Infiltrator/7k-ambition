@@ -2,7 +2,7 @@
  * Seven Kingdoms: Ancient Adversaries
  *
  * Copyright 2019 Jesse Allen
- * Copyright 2025–26 Tim Sviridov
+ * Copyright 2025–2026 Tim Sviridov
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -138,6 +138,10 @@ static const char *keyevent_map[] = {
 	"KEYEVENT_SPEED_TOGGLE_PAUSE",
 
 	"KEYEVENT_UNIT_REWARD",
+
+	"KEYEVENT_MARKET_HIRE_CARAVAN",
+
+	"KEYEVENT_CARAVAN_CLONE",
 
 	"KEYEVENT_SPY_ASSASSINATE",
 	"KEYEVENT_SPY_BRIBE",
