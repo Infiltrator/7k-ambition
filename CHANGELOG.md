@@ -22,6 +22,8 @@ speaking, considered to be the player's experience.
 - Added `KEYEVENT_MARKET_HIRE_CARAVAN` and `KEYEVENT_CARAVAN_CLONE` events for
   binding the hotkeys for hiring and cloning caravans, both defaulting to `R`.
   Both of these used to use the `KEYEVENT_FIRM_PATROL` event.
+- The name of the replay file loaded is displayed just before it is run, to
+  provide certainty about which replay is being run.
 
 ### Fixed
 
