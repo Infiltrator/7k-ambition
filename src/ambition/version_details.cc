@@ -46,6 +46,7 @@ std::vector<VersionUpdates> getVersionDetails(
       {
         .heading = HEADING_CHANGED,
         .items = {
+          _("Updated the game icon to the new one, thanks to MegasX."),
           _("The game will prevent you from readying up in the multiplayer lobby if any player information is missing (players showing as ?anonymous?), in order to prevent a crash when the game starts with missing player information."),
           _("The default save game file name for multiplayer is now set to the name of the session, followed by the joining date and time, if the name is left as the default \"MULTI\"."),
           _("The replay file name is now the same as the save game file name (with a .RPL extension instead of .SVM)."),
