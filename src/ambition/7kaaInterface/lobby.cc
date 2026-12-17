@@ -425,9 +425,10 @@ void updateSaveFileName(
     return;
   }
 
-  const auto now = std::chrono::floor<std::chrono::seconds>(
-    std::chrono::system_clock::now()
-  );
+  const auto now = std::chrono::zoned_time{
+    std::chrono::current_zone(),
+    std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now())
+  }.get_local_time();
   snprintf(
     remote.save_file_name,
     std::min(sizeof(remote.save_file_name), sizeof(_7kaaSession->session_name)),
