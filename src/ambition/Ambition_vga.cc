@@ -81,6 +81,7 @@
 #include "Ambition_inn.hh"
 #include "Ambition_polity.hh"
 #include "Ambition_population.hh"
+#include "Ambition_quality_of_life.hh"
 #include "Ambition_spy.hh"
 #include "Ambition_tooltip.hh"
 #include "Ambition_unit.hh"
@@ -761,6 +762,20 @@ void displayTownQualityOfLife(
     value.c_str(),
     UserInterface::INFO_PANE_CONTENTS.end.left - 2,
     refreshFlag
+  );
+
+  UserInterface::Tooltip::attach(
+    {
+      .start = {
+        .left = UserInterface::INFO_PANE_CONTENTS.start.left,
+        .top = displayTop,
+      },
+      .end = {
+        .left = UserInterface::INFO_PANE_CONTENTS.end.left,
+        .top = displayTop + 21,
+      },
+    },
+    [town]() { return QualityOfLife::tooltip(town); }
   );
 }
 
