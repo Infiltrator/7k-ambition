@@ -197,6 +197,7 @@ constexpr Size BUTTON_SIZE_WITH_SHADOW = {
   .height = BUTTON_SIZE.height + 6,
 };
 
+// Fixed-size menu and report artwork uses the classic layout.
 constexpr auto BOUNDS = Rectangle::fromPixel(
   {
     .left = 0,
@@ -207,6 +208,10 @@ constexpr auto BOUNDS = Rectangle::fromPixel(
     .height = VideoLayout::classic.height,
   }
 );
+
+inline Rectangle bufferBounds(VgaBuf& buffer) {
+  return Rectangle::fromPixel({ 0, 0 }, buffer.buf_width(), buffer.buf_height());
+}
 
 inline Rectangle worldViewport() {
   return Rectangle::fromPixel(
@@ -667,7 +672,7 @@ void printText(
   const Clear clear = Clear::None,
   const HorizontalAlignment horizontalAlignment = HorizontalAlignment::Left,
   const VerticalAlignment verticalAlignment = VerticalAlignment::Top,
-  const Rectangle& bounds = BOUNDS,
+  const Rectangle& bounds = bufferBounds(*vga.active_buf),
   char* const destination = vga.active_buf->buf_ptr(),
   const int destinationPitch = vga.active_buf->buf_pitch()
 );
