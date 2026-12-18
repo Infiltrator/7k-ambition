@@ -14,6 +14,7 @@ libambition_a_SOURCES = \
 	Ambition_news.cc \
 	Ambition_population.cc \
 	Ambition_polity.cc \
+	Ambition_quality_of_life.cc \
 	Ambition_remote.cc \
 	Ambition_repository.cc \
 	Ambition_serialisation.cc \
