@@ -410,6 +410,7 @@ int Sys::init_objects()
    #ifdef ENABLE_NLS
       // use correct conversion for non-localized fonts
       font_hitpoint.cd = locale_res.cd_latin;
+      font_hitpoint.utf8_flag = 0;
    #endif
 
    image_icon.init(DIR_RES"I_ICON.RES",1,0);       // 1-read into buffer

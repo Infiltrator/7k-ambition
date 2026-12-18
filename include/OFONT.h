@@ -36,6 +36,8 @@
 #include <iconv.h>
 #endif
 
+#include <stdint.h>
+
 //------- Define constant ------------//
 
 #define DEFAULT_LINE_SPACE  2   // 2 pixels space between lines
@@ -100,6 +102,13 @@ public:
 	FontInfo* font_info_array;
 	char* 	 font_bitmap_buf;        // pointer to the buffer of the font
 
+	// glyphs after last_char that a Unicode font has, sorted by code point
+	int       ext_glyph_count;
+	uint32_t* ext_code_array;
+	FontInfo* ext_info_array;         // points into font_info_array
+
+	char      utf8_flag;              // whether text is UTF-8 and glyphs are looked up by Unicode code point
+
 #ifdef ENABLE_NLS
 	iconv_t cd;
 #endif
@@ -131,7 +140,7 @@ public:
 	int  put(int x, int y, int value, char clearBack=0, int x2= -1)
 		  { return put( x, y, misc.format(value), clearBack, x2 ); }
 
-	void put_char(int,int,unsigned short);
+	void put_char(int,int,uint32_t);
 	void right_put(int,int,char*);
 
 	int  d3_put(int,int,const char*);
@@ -143,7 +152,7 @@ public:
 	void count_line(int x1, int y1, int x2, int y2, const char *text,
 						 int lineSpace, int& totalLines, int& dispLines);
 
-	void put_char_to_buffer(char* dest, int destPitch, int x1, int y1, unsigned short text);
+	void put_char_to_buffer(char* dest, int destPitch, int x1, int y1, uint32_t textChar);
 	void put_to_buffer(char* dest, int destPitch, int x1, int y1, const char *text);
 	void center_put_to_buffer(char* dest, int destPitch, int x1, int y1, int x2, int y2, char *text);
 
@@ -199,6 +208,7 @@ public:
 	int  disp(int,int,const char*,int);
 
 private:
+	FontInfo* get_glyph(uint32_t textChar);
 	void put_paragraph_line(int x1, int y1, const char *textPtr, const char *textPtrEnd, char *flag_under_line);
 };
 
