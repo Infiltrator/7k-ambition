@@ -1475,7 +1475,7 @@ void queueCount(
   Ambition::drawButtonOverlay(
     Ambition::UserInterface::Rectangle::fromPixel(
       {
-        .left = 585,
+        .left = VideoLayout::sidebarOffset() + 585,
         .top = 500,
       },
       Ambition::UserInterface::BUTTON_SIZE
@@ -1504,7 +1504,7 @@ void queueCount(
   Ambition::drawButtonOverlay(
     Ambition::UserInterface::Rectangle::fromPixel(
       {
-        .left = 637,
+        .left = VideoLayout::sidebarOffset() + 637,
         .top = 471,
       },
       Ambition::UserInterface::BUTTON_SIZE
@@ -1625,9 +1625,9 @@ void trainingSkillIcon(
     .height = 20,
   };
 
-  const auto TRAINING_PANEL_AREA = Ambition::UserInterface::INFO_PANE_CONTENTS.internal(
+  const auto TRAINING_PANEL_AREA = Ambition::UserInterface::infoPaneContents().internal(
     {
-      .width = Ambition::UserInterface::INFO_PANE_CONTENTS.width(),
+      .width = Ambition::UserInterface::infoPaneContents().width(),
       .height = 30,
     },
     Ambition::UserInterface::HorizontalAlignment::Centre,

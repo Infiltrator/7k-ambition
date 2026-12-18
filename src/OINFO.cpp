@@ -259,7 +259,40 @@ void Info::next_day()
 //
 void Info::disp_panel()
 {
-	image_interface.put_to_buf( &vga_back, "MAINSCR" );
+	if( !VideoLayout::fullHDEnabled() )
+		image_interface.put_to_buf( &vga_back, "MAINSCR" );
+	else
+	{
+		// Tile plain sections of the original artwork between the controls
+		// and above the bottom border. The world fills the remaining area.
+		const char* panel = image_interface.get_ptr("MAINSCR") + 4;
+		constexpr int split = VideoLayout::classic.width - VideoLayout::sidebarWidth;
+		constexpr int bottom = VideoLayout::classic.height - 8;
+		constexpr int extraHeight = VideoLayout::fullHD.height - VideoLayout::classic.height;
+		constexpr int textureWidth = 160;
+		for( int y = 0; y < VGA_HEIGHT; ++y )
+		{
+			int sourceY = y;
+			// Mirror the texture at each join to keep the shading continuous.
+			if( y >= bottom + extraHeight / 2 )
+				sourceY -= extraHeight;
+			else if( y >= bottom )
+				sourceY = bottom - 1 - (y - bottom);
+
+			const char* src = panel + sourceY * VideoLayout::classic.width;
+			char* row = vga_back.buf_ptr(0, y);
+			memcpy(row + ZOOM_WIDTH, src + split, VideoLayout::sidebarWidth);
+			if( y < ZOOM_Y1 )
+			{
+				memcpy(row, src, split);
+				for( int x = split; x < ZOOM_WIDTH; ++x )
+				{
+					int phase = (x - split) % (2 * textureWidth);
+					row[x] = src[split - 1 - MIN(phase, 2 * textureWidth - 1 - phase)];
+				}
+			}
+		}
+	}
 
 	//------ keep a copy of bitmap of the panel texture -----//
 
@@ -657,6 +690,12 @@ void Info::save_game_scr()
 {
 	err_when( save_buf_1 || save_buf_1b || save_buf_2 || save_buf_3 || save_buf_4 );
 
+	if( VideoLayout::fullHDEnabled() )
+	{
+		vga.set_game_view(false);
+		return;
+	}
+
 	// top and buttom
 	if( 0 < ZOOM_Y1 )
 	{
@@ -681,6 +720,7 @@ void Info::save_game_scr()
 //
 void Info::rest_game_scr()
 {
+	vga.set_game_view(true);
 	// restore area outside front buffer
 	if(save_buf_4)
 	{

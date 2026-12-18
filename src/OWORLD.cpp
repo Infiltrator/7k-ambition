@@ -64,10 +64,8 @@ World::World()
 	plant_count = 0;
 	plant_limit = 0;
 
-   //------- initialize matrix objects -------//
-
-   map_matrix  = new MapMatrix;
-   zoom_matrix = new ZoomMatrix;
+   map_matrix = NULL;
+   zoom_matrix = NULL;
 }
 //------------- End of function World::World -----------//
 
@@ -102,6 +100,12 @@ void World::init()
 	scan_fire_x = 0;
 	scan_fire_y = 0;
 	lightning_signal = 0;
+
+	// The global World is constructed before video settings are loaded.
+	if( !map_matrix )
+		map_matrix = new MapMatrix;
+	if( !zoom_matrix )
+		zoom_matrix = new ZoomMatrix;
 
 	map_matrix->init_para();
 	zoom_matrix->init_para();

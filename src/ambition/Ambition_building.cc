@@ -513,10 +513,10 @@ void Building::drawRallyButton(
 ) const {
   if (!rallyPointEnabled()) {
     vga_util.blt_buf(
-      UserInterface::RALLY_POINT_BUTTON.start.left,
-      UserInterface::RALLY_POINT_BUTTON.start.top,
-      UserInterface::RALLY_POINT_BUTTON.end.left,
-      UserInterface::RALLY_POINT_BUTTON.end.top,
+      UserInterface::rallyPointButton().start.left,
+      UserInterface::rallyPointButton().start.top,
+      UserInterface::rallyPointButton().end.left,
+      UserInterface::rallyPointButton().end.top,
       0
     );
     return;
@@ -524,8 +524,8 @@ void Building::drawRallyButton(
 
   const auto waypointIcon = image_icon.get_ptr("WAYPOINT");
   vga_front.put_bitmap_trans(
-    UserInterface::RALLY_POINT_BUTTON.start.left,
-    UserInterface::RALLY_POINT_BUTTON.start.top,
+    UserInterface::rallyPointButton().start.left,
+    UserInterface::rallyPointButton().start.top,
     waypointIcon
   );
 }

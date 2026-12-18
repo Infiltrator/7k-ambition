@@ -1589,6 +1589,8 @@ int World::read_file(File* filePtr)
 	map_matrix->cur_x_loc = filePtr->file_get_long();
 	map_matrix->cur_y_loc = filePtr->file_get_long();
 
+	// A save from a smaller viewport may be too close to the map edge.
+	map_matrix->valid_cur_box(0);
 	zoom_matrix->top_x_loc = map_matrix->cur_x_loc;
 	zoom_matrix->top_y_loc = map_matrix->cur_y_loc;
 

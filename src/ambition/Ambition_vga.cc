@@ -292,7 +292,7 @@ int calculateWorkerPortraitX(
   constexpr auto COLUMN_SIZE = 50;
 
   return
-    (UserInterface::INFO_PANE_CONTENTS.start.left + 2)
+    (UserInterface::infoPaneContents().start.left + 2)
     + ((workerIndex % COLUMN_COUNT) * COLUMN_SIZE);
 }
 
@@ -398,9 +398,9 @@ void displayAssassinationConfirmationMenu(
     return;
   }
 
-  const auto titleArea = UserInterface::INFO_PANE_CONTENTS.internal(
+  const auto titleArea = UserInterface::infoPaneContents().internal(
     {
-      .width = UserInterface::INFO_PANE_CONTENTS.width(),
+      .width = UserInterface::infoPaneContents().width(),
       .height = 19,
     }
   );
@@ -416,11 +416,11 @@ void displayAssassinationConfirmationMenu(
   );
 
   const auto panelArea
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(0, 22, 0, 0)
     .internal(
       {
-        .width = UserInterface::INFO_PANE_CONTENTS.width(),
+        .width = UserInterface::infoPaneContents().width(),
         .height = 46,
       }
     );
@@ -446,8 +446,8 @@ void displayAssassinationConfirmationMenu(
   printAssasinationEstimate(_7kaaSpy, _7kaaFirm, target);
 
   Spy::assassinationButton.paint(
-    UserInterface::ASSASSINATION_BUTTON.start.left,
-    UserInterface::ASSASSINATION_BUTTON.start.top,
+    UserInterface::assassinationButton().start.left,
+    UserInterface::assassinationButton().start.top,
     'A',
     "ASSASSIN"
   );
@@ -459,8 +459,8 @@ void displayAssassinationConfirmationMenu(
   );
 
   Spy::cancelButton.paint(
-    UserInterface::CANCEL_BUTTON.start.left,
-    UserInterface::CANCEL_BUTTON.start.top,
+    UserInterface::cancelButton().start.left,
+    UserInterface::cancelButton().start.top,
     'A',
     "PREVMENU"
   );
@@ -522,7 +522,7 @@ void displayInnGuestDetailsStayingInformation(
   const int refreshFlag
 ) {
   const auto fieldArea
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(4)
     .inner(0, 247, 0, 0)
     .internal(
@@ -552,7 +552,7 @@ void displayInnGuestLeavingSoonMark(
   if (_7kaaInnGuest->stay_count <= STAY_CYCLE_LOW_THRESHOLD) {
     const auto textArea = UserInterface::Rectangle::fromPixel(
       {
-        .left = 750,
+        .left = VideoLayout::sidebarOffset() + 750,
         .top = top + 2,
       },
       {
@@ -653,9 +653,9 @@ void displayStealReportsConfirmationMenu(
     return;
   }
 
-  const auto titleArea = UserInterface::INFO_PANE_CONTENTS.internal(
+  const auto titleArea = UserInterface::infoPaneContents().internal(
     {
-      .width = UserInterface::INFO_PANE_CONTENTS.width(),
+      .width = UserInterface::infoPaneContents().width(),
       .height = 19,
     }
   );
@@ -671,11 +671,11 @@ void displayStealReportsConfirmationMenu(
   );
 
   const auto panelArea
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(0, 22, 0, 0)
     .internal(
       {
-        .width = UserInterface::INFO_PANE_CONTENTS.width(),
+        .width = UserInterface::infoPaneContents().width(),
         .height = 19,
       }
     );
@@ -698,8 +698,8 @@ void displayStealReportsConfirmationMenu(
   printStealReportsEstimate(_7kaaSpy, report);
 
   Spy::stealReportsButton.paint(
-    UserInterface::ASSASSINATION_BUTTON.start.left,
-    UserInterface::ASSASSINATION_BUTTON.start.top,
+    UserInterface::assassinationButton().start.left,
+    UserInterface::assassinationButton().start.top,
     'A',
     "VSECRET"
   );
@@ -711,8 +711,8 @@ void displayStealReportsConfirmationMenu(
   );
 
   Spy::cancelButton.paint(
-    UserInterface::CANCEL_BUTTON.start.left,
-    UserInterface::CANCEL_BUTTON.start.top,
+    UserInterface::cancelButton().start.left,
+    UserInterface::cancelButton().start.top,
     'A',
     "PREVMENU"
   );
@@ -736,9 +736,9 @@ void displayTownQualityOfLife(
 
   if (refreshFlag == INFO_REPAINT) {
     vga_util.d3_panel_up(
-      UserInterface::INFO_PANE_CONTENTS.start.left,
+      UserInterface::infoPaneContents().start.left,
       displayTop,
-      UserInterface::INFO_PANE_CONTENTS.end.left,
+      UserInterface::infoPaneContents().end.left,
       displayTop + 21
     );
   }
@@ -754,12 +754,12 @@ void displayTownQualityOfLife(
   );
 
   font_san.field(
-    UserInterface::INFO_PANE_CONTENTS.start.left + 2,
+    UserInterface::infoPaneContents().start.left + 2,
     displayTop + 2,
     _("Goods supplied"),
-    UserInterface::INFO_PANE_CONTENTS.start.left + 112,
+    UserInterface::infoPaneContents().start.left + 112,
     value.c_str(),
-    UserInterface::INFO_PANE_CONTENTS.end.left - 2,
+    UserInterface::infoPaneContents().end.left - 2,
     refreshFlag
   );
 }
@@ -788,7 +788,7 @@ void displayUnitContribution(
      "_UNUSED",
      x + 92,
      str,
-     UserInterface::INFO_PANE_CONTENTS.end.left - 2,
+     UserInterface::infoPaneContents().end.left - 2,
      INFO_SPECIAL
    );
 }
@@ -1074,7 +1074,7 @@ bool drawBuildingInformationPanel(
   }
 
   return UserInterface::drawInformationPanel(
-    UserInterface::VIEWPORT,
+    UserInterface::worldViewport(),
     informationPanelArea(_7kaaFirm),
     lines
   );
@@ -1174,7 +1174,7 @@ bool drawBuildingInformationPanel(
   }
 
   return UserInterface::drawInformationPanel(
-    UserInterface::VIEWPORT,
+    UserInterface::worldViewport(),
     informationPanelArea(_7kaaTown),
     lines
   );
@@ -1612,66 +1612,67 @@ void drawBuildMarkerGridLines(
 
   constexpr auto PIXELS_PER_TILE = 32;
 
-  const auto buildMarker = marker.intersection(UserInterface::VIEWPORT);
+  const auto viewport = UserInterface::worldViewport();
+  const auto buildMarker = marker.intersection(viewport);
   const auto perimeterMarker
     = buildMarker.outer(PIXELS_PER_TILE)
-    .intersection(UserInterface::VIEWPORT);
+    .intersection(viewport);
 
   vga_back.bar(
-    Ambition::UserInterface::VIEWPORT.start.left,
+    viewport.start.left,
     perimeterMarker.start.top,
-    Ambition::UserInterface::VIEWPORT.end.left,
+    viewport.end.left,
     perimeterMarker.start.top,
     colour
   );
   vga_back.bar(
-    Ambition::UserInterface::VIEWPORT.start.left,
+    viewport.start.left,
     buildMarker.start.top,
-    Ambition::UserInterface::VIEWPORT.end.left,
+    viewport.end.left,
     buildMarker.start.top,
     colour
   );
   vga_back.bar(
-    Ambition::UserInterface::VIEWPORT.start.left,
+    viewport.start.left,
     buildMarker.end.top,
-    Ambition::UserInterface::VIEWPORT.end.left,
+    viewport.end.left,
     buildMarker.end.top,
     colour
   );
   vga_back.bar(
-    Ambition::UserInterface::VIEWPORT.start.left,
+    viewport.start.left,
     perimeterMarker.end.top,
-    Ambition::UserInterface::VIEWPORT.end.left,
+    viewport.end.left,
     perimeterMarker.end.top,
     colour
   );
 
   vga_back.bar(
     perimeterMarker.start.left,
-    Ambition::UserInterface::VIEWPORT.start.top,
+    viewport.start.top,
     perimeterMarker.start.left,
-    Ambition::UserInterface::VIEWPORT.end.top,
+    viewport.end.top,
     colour
   );
   vga_back.bar(
     buildMarker.start.left,
-    Ambition::UserInterface::VIEWPORT.start.top,
+    viewport.start.top,
     buildMarker.start.left,
-    Ambition::UserInterface::VIEWPORT.end.top,
+    viewport.end.top,
     colour
   );
   vga_back.bar(
     buildMarker.end.left,
-    Ambition::UserInterface::VIEWPORT.start.top,
+    viewport.start.top,
     buildMarker.end.left,
-    Ambition::UserInterface::VIEWPORT.end.top,
+    viewport.end.top,
     colour
   );
   vga_back.bar(
     perimeterMarker.end.left,
-    Ambition::UserInterface::VIEWPORT.start.top,
+    viewport.start.top,
     perimeterMarker.end.left,
-    Ambition::UserInterface::VIEWPORT.end.top,
+    viewport.end.top,
     colour
   );
 }
@@ -1968,7 +1969,7 @@ void drawFirmBuilderIcon(
       }
     );
 
-    if (UserInterface::VIEWPORT.contains(textArea)) {
+    if (UserInterface::worldViewport().contains(textArea)) {
       const auto savedUseBackBuffer = vga.use_back_buf;
       vga.use_back();
 
@@ -2030,9 +2031,9 @@ void drawInnGuestCount(
   const short count,
   const int refreshFlag
 ) {
-  const auto panel = UserInterface::INFO_PANE_CONTENTS.inner(0, 50).internal(
+  const auto panel = UserInterface::infoPaneContents().inner(0, 50).internal(
     {
-      .width = UserInterface::INFO_PANE_CONTENTS.width(),
+      .width = UserInterface::infoPaneContents().width(),
       .height = 24,
     }
   );
@@ -2219,12 +2220,12 @@ void printAssasinationEstimate(
   ::Unit* target
 ) {
   const auto panelArea
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(0, 68, 0, 0)
     .inner(4)
     .internal(
       {
-        .width = UserInterface::INFO_PANE_CONTENTS.width() - 8,
+        .width = UserInterface::infoPaneContents().width() - 8,
         .height = 44,
       },
       UserInterface::HorizontalAlignment::Left,
@@ -2264,11 +2265,11 @@ void printBribeEstimate(
   const char selectedWorkerId
 ) {
   const auto panelArea
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(4)
     .internal(
       {
-        .width = UserInterface::INFO_PANE_CONTENTS.width() - 8,
+        .width = UserInterface::infoPaneContents().width() - 8,
         .height = 44,
       },
       UserInterface::HorizontalAlignment::Left,
@@ -2304,9 +2305,9 @@ void printHarbourShipCount(
   const FirmHarbor* _7kaaHarbour,
   const int refreshFlag
 ) {
-  const auto panel = UserInterface::INFO_PANE_CONTENTS.inner(0, 50).internal(
+  const auto panel = UserInterface::infoPaneContents().inner(0, 50).internal(
     {
-      .width = UserInterface::INFO_PANE_CONTENTS.width(),
+      .width = UserInterface::infoPaneContents().width(),
       .height = 24,
     }
   );
@@ -2344,11 +2345,11 @@ bool printLeadershipStatus(
   constexpr auto PANEL_HEIGHT = 17;
   const auto PANEL = UserInterface::Rectangle {
     .start = {
-      .left = UserInterface::INFO_PANE_CONTENTS.start.left,
+      .left = UserInterface::infoPaneContents().start.left,
       .top = top,
     },
     .end = {
-      .left = UserInterface::INFO_PANE_CONTENTS.end.left,
+      .left = UserInterface::infoPaneContents().end.left,
       .top = top + PANEL_HEIGHT,
     },
   };
@@ -2637,7 +2638,7 @@ void printWarMachineInBuildingInformation(
   };
 
   const auto FIELD_AREAS
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(4)
     .inner(0, 174, 0, 0)
     .inner(2)
@@ -2710,11 +2711,11 @@ int printWarMachineInformation(
   const int refreshFlag
 ) {
   const UserInterface::Size SIZE = {
-    .width = UserInterface::INFO_PANE_CONTENTS.width(),
+    .width = UserInterface::infoPaneContents().width(),
     .height = 42,
   };
   const auto AREA
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(0, 98, 0, 0)
     .internal(SIZE);
   const UserInterface::Size FIELD_SIZE = {
@@ -2772,12 +2773,12 @@ void printStealReportsEstimate(
   const char report
 ) {
   const auto panelArea
-    = UserInterface::INFO_PANE_CONTENTS
+    = UserInterface::infoPaneContents()
     .inner(0, 41, 0, 0)
     .inner(4)
     .internal(
       {
-        .width = UserInterface::INFO_PANE_CONTENTS.width() - 8,
+        .width = UserInterface::infoPaneContents().width() - 8,
         .height = 44,
       },
       UserInterface::HorizontalAlignment::Left,
@@ -2835,7 +2836,7 @@ bool shouldDrawBuildingInformationPanel(
     return false;
   }
 
-  if (!UserInterface::VIEWPORT.intersects(informationPanelArea(_7kaaFirm))) {
+  if (!UserInterface::worldViewport().intersects(informationPanelArea(_7kaaFirm))) {
     return false;
   }
 
@@ -2859,7 +2860,7 @@ bool shouldDrawBuildingInformationPanel(
     return false;
   }
 
-  if (!UserInterface::VIEWPORT.intersects(informationPanelArea(_7kaaTown))) {
+  if (!UserInterface::worldViewport().intersects(informationPanelArea(_7kaaTown))) {
     return false;
   }
 

@@ -120,6 +120,7 @@ public:
 	char			unit_target_move_range_cycle;
 
 	// vga settings
+	char			vga_1080p;
 	char			vga_allow_highdpi;
 	char			vga_full_screen;
 	char			vga_full_screen_desktop;

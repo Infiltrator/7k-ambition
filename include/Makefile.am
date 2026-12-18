@@ -164,6 +164,7 @@ noinst_HEADERS = \
 	PlayerStats.h \
 	RESOURCE.h \
 	ReplayFile.h \
+	VideoLayout.h \
 	WALLTILE.h \
 	WebService.h \
 	asmfun.h \

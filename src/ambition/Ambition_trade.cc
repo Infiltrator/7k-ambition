@@ -141,7 +141,7 @@ void drawCaravanCloneButton(
 ) {
   if (isCaravanIdle(_7kaaCaravan)) {
     const auto panelArea
-      = UserInterface::BUTTON_ROW_LOWER.internal({ height: 22 });
+      = UserInterface::lowerButtonRow().internal({ height: 22 });
     UserInterface::drawPanel(panelArea);
     UserInterface::printText(
       font_san,
@@ -159,8 +159,8 @@ void drawCaravanCloneButton(
   }
 
   caravanCloneButton.paint(
-    UserInterface::BUTTON_ROW_LOWER.start.left,
-    UserInterface::BUTTON_ROW_LOWER.start.top,
+    UserInterface::lowerButtonRow().start.left,
+    UserInterface::lowerButtonRow().start.top,
     'A',
     "HIRECARA"
   );
@@ -181,10 +181,10 @@ void drawCaravanCloneButton(
 
   /* Remove the extra lines that the button bitmap has at the bottom. */
   vga_util.blt_buf(
-    Ambition::UserInterface::BUTTON_ROW_LOWER.start.left,
-    Ambition::UserInterface::BUTTON_ROW_LOWER.end.top + 1,
-    Ambition::UserInterface::BUTTON_ROW_LOWER.end.left,
-    Ambition::UserInterface::BUTTON_ROW_LOWER.end.top + 2
+    Ambition::UserInterface::lowerButtonRow().start.left,
+    Ambition::UserInterface::lowerButtonRow().end.top + 1,
+    Ambition::UserInterface::lowerButtonRow().end.left,
+    Ambition::UserInterface::lowerButtonRow().end.top + 2
   );
 }
 

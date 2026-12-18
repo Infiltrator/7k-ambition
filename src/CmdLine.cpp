@@ -65,6 +65,8 @@ static int set_startup_mode(StartupMode mode)
 }
 
 // Command line paramters:
+// -1080p
+//   Draw the game at 1920x1080
 // -demo
 //   Start a new game in observer mode
 // -host
@@ -86,6 +88,7 @@ int CmdLine::init(int argc, char **argv)
 	const char *rndOption = "-rnd";
 	const char *speedOption = "-speed";
 	const char *windowOption = "-win";
+	const char *fullHDOption = "-1080p";
 	for( int i = 1; i < argc; i++ )
 	{
 		if( !strcmp(argv[i], lobbyJoinOption) )
@@ -133,6 +136,10 @@ int CmdLine::init(int argc, char **argv)
 			if( !have_arg(i, argc, speedOption) )
 				return 0;
 			game_speed = atoi(argv[++i]);
+		}
+		else if( !strcmp(argv[i], fullHDOption) )
+		{
+			config_adv.vga_1080p = 1;
 		}
 		else if( !strcmp(argv[i], windowOption) )
 		{

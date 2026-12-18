@@ -203,10 +203,18 @@ constexpr auto BOUNDS = Rectangle::fromPixel(
     .top = 0,
   },
   {
-    .width = 800,
-    .height = 600,
+    .width = VideoLayout::classic.width,
+    .height = VideoLayout::classic.height,
   }
 );
+
+inline Rectangle worldViewport() {
+  return Rectangle::fromPixel(
+    { 0, VideoLayout::headerHeight },
+    VideoLayout::game.width - VideoLayout::sidebarWidth,
+    VideoLayout::game.height - VideoLayout::headerHeight
+  );
+}
 
 const auto VIEWPORT = BOUNDS.internal(
   {
@@ -485,51 +493,39 @@ constexpr Ambition::UserInterface::Size SAVE_INFORMATION_TEXT_AREA_SIZE = {
   .height = 17,
 };
 
-constexpr Rectangle INFO_PANE_CONTENTS = {
-  .start = {
-    .left = 585,
-    .top = 265,
-  },
-  .end = {
-    .left = 789,
-    .top = 589,
-  },
-};
+inline Rectangle infoPaneContents() {
+  return Rectangle::fromPixel({ VideoLayout::sidebarOffset() + 585, 265 }, 205, 325);
+}
 
-const auto BUTTON_ROW_LOWER
-  = INFO_PANE_CONTENTS
-  .outer(0, 1)
-  .internal(
-    {
-      .width = INFO_PANE_CONTENTS.width(),
-      .height = BUTTON_SIZE_WITH_SHADOW.height,
-    },
+inline Rectangle lowerButtonRow() {
+  const auto pane = infoPaneContents();
+  return pane.outer(0, 1).internal(
+    { pane.width(), BUTTON_SIZE_WITH_SHADOW.height },
     HorizontalAlignment::Left,
     VerticalAlignment::Bottom
   );
+}
 
-const auto ASSASSINATION_BUTTON = BUTTON_ROW_LOWER.internal(
-  BUTTON_SIZE_WITH_SHADOW,
-  HorizontalAlignment::Left,
-  VerticalAlignment::Bottom
-);
+inline Rectangle assassinationButton() {
+  return lowerButtonRow().internal(
+    BUTTON_SIZE_WITH_SHADOW,
+    HorizontalAlignment::Left,
+    VerticalAlignment::Bottom
+  );
+}
 
-const auto CANCEL_BUTTON = BUTTON_ROW_LOWER.internal(
-  BUTTON_SIZE_WITH_SHADOW,
-  HorizontalAlignment::Right,
-  VerticalAlignment::Bottom
-);
+inline Rectangle cancelButton() {
+  return lowerButtonRow().internal(
+    BUTTON_SIZE_WITH_SHADOW,
+    HorizontalAlignment::Right,
+    VerticalAlignment::Bottom
+  );
+}
 
-constexpr auto RALLY_POINT_BUTTON = Rectangle::fromPixel(
-  {
-    .left = INFO_PANE_CONTENTS.start.left + 29,
-    .top = INFO_PANE_CONTENTS.start.top,
-  },
-  {
-    .width = 24,
-    .height = 20,
-  }
-);
+inline Rectangle rallyPointButton() {
+  const auto origin = infoPaneContents().start;
+  return Rectangle::fromPixel({ origin.left + 29, origin.top }, 24, 20);
+}
 
 namespace TitleScreen {
 

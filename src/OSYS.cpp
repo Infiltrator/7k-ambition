@@ -555,6 +555,7 @@ void Sys::run(int isLoadedGame)
    #endif
    //-*********** simulate aat ************-//
 
+   vga.set_game_view(true);
    sys_flag  = SYS_RUN;
    view_mode = MODE_NORMAL;
 
@@ -600,6 +601,7 @@ void Sys::run(int isLoadedGame)
 
    misc.unlock_seed();
 
+   vga.set_game_view(false);
    sys_flag = SYS_PREGAME;
 }
 //--------- End of function Sys::run --------//

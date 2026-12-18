@@ -553,7 +553,7 @@ void Firm::draw_selected()
 		if( x1 >= ZOOM_X1 )		// square left
 			vga_back.bar( x1, MAX(y1,ZOOM_Y1), x1, MIN(y2,ZOOM_Y2), frameColor );
 
-		if( y1 <= ZOOM_X2 )		// square left
+		if( x2 <= ZOOM_X2 )		// square right
 			vga_back.bar( x2, MAX(y1,ZOOM_Y1), x2, MIN(y2,ZOOM_Y2), frameColor );
 
       //------------ display hit point bar -----------//

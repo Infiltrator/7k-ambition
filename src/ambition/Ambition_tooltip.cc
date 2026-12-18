@@ -170,7 +170,8 @@ std::vector<std::string> wrap(
 }
 
 Layout layOut(
-  const Content& content
+  const Content& content,
+  const Rectangle& bounds
 ) {
   auto widestValueRow = 0;
   auto widestText = 0;
@@ -181,7 +182,7 @@ Layout layOut(
         textWidth(row.label) + COLUMN_GAP + textWidth(row.value)
       );
     } else if (row.kind != Row::Kind::Separator) {
-      for (const auto& line : wrap(row.label, BOUNDS.width())) {
+      for (const auto& line : wrap(row.label, bounds.width())) {
         widestText = std::max(widestText, textWidth(line));
       }
     }
@@ -226,7 +227,6 @@ Layout layOut(
     contentHeight += lineHeight(line);
   }
 
-  const auto bounds = BOUNDS.inner(SCREEN_MARGIN);
   layout.size = {
     .width = std::min(
       contentWidth + (BORDER_THICKNESS + PADDING_HORIZONTAL) * 2,
@@ -246,10 +246,9 @@ Layout layOut(
  * stay on the screen, and above the cursor if there is no room below.
  */
 Rectangle position(
-  const Size size
+  const Size size,
+  const Rectangle& bounds
 ) {
-  const auto bounds = BOUNDS.inner(SCREEN_MARGIN);
-
   const auto left = std::clamp(
     mouse.cur_x + CURSOR_OFFSET_LEFT,
     bounds.start.left,
@@ -563,8 +562,12 @@ bool drawBeforeFlip(
     return false;
   }
 
-  const auto layout = layOut(attached->content);
-  const auto box = position(layout.size);
+  // The active game buffer can be larger than the fixed-size menu layout.
+  const auto bounds = Rectangle::fromPixel(
+    { 0, 0 }, buffer.buf_width(), buffer.buf_height()
+  ).inner(SCREEN_MARGIN);
+  const auto layout = layOut(attached->content, bounds);
+  const auto box = position(layout.size, bounds);
 
   constexpr auto BITMAP_HEADER_SIZE = 4;
   Shown drawn = {

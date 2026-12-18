@@ -55,10 +55,10 @@ MouseCursor::MouseCursor()
 	frame_x1 = frame_y1 = frame_x2 = frame_y2 = 0;
 	frame_origin_x = frame_origin_y = 0;
 	frame_border_x1 = frame_border_y1 = frame_border_x2 = frame_border_y2 = 0;
-	memset(frame_top_save_scr, 0, VGA_WIDTH + 4);
-	memset(frame_bottom_save_scr, 0, VGA_WIDTH + 4);
-	memset(frame_left_save_scr, 0, VGA_HEIGHT + 4);
-	memset(frame_right_save_scr, 0, VGA_HEIGHT + 4);
+	memset(frame_top_save_scr, 0, sizeof(frame_top_save_scr));
+	memset(frame_bottom_save_scr, 0, sizeof(frame_bottom_save_scr));
+	memset(frame_left_save_scr, 0, sizeof(frame_left_save_scr));
+	memset(frame_right_save_scr, 0, sizeof(frame_right_save_scr));
 	cursor_count = 0;
 	cursor_info_array = NULL;
 }

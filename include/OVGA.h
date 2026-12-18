@@ -26,13 +26,14 @@
 #define __OVGA_H
 
 #include <OVGABUF.h>
+#include <VideoLayout.h>
 #include <COLOR.h>
 #include <SDL.h>
 
 //----------- define constants ----------//
 
-#define VGA_WIDTH             800
-#define VGA_HEIGHT            600
+#define VGA_WIDTH             (VideoLayout::screen.width)
+#define VGA_HEIGHT            (VideoLayout::screen.height)
 #define VGA_BPP                 8
 #define VGA_PALETTE_SIZE      256
 
@@ -77,6 +78,7 @@ private:
 	SDL_Renderer*  renderer;
 	SDL_Texture*   texture;
 	SDL_Surface*   target;
+	VgaBuf         alternate_front, alternate_back;
 	SDL_Color      game_pal[VGA_PALETTE_SIZE];
 	SDL_Color*     custom_pal;
 
@@ -123,6 +125,7 @@ public:
 	void   set_full_screen_mode(int mode);
 	void   set_mouse_mode(MouseInputMode mode);
 	void   set_window_grab(WinGrab mode);
+	void   set_game_view(bool active);
 	void   flip();
 	void   save_status_report();
 

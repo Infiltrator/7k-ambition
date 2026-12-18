@@ -352,6 +352,7 @@ void ConfigAdv::reset()
 	unit_spy_fixed_target_loyalty = 0;
 	unit_target_move_range_cycle = 0;
 
+	vga_1080p = 0;
 	vga_allow_highdpi = 0;
 	vga_full_screen = 1;
 	vga_full_screen_desktop = 1;
@@ -621,6 +622,11 @@ int ConfigAdv::set(char *name, char *value)
 		if( !read_bool(value, &unit_target_move_range_cycle) )
 			return 0;
 		update_check_sum(name, value);
+	}
+	else if( !strcmp(name, "vga_1080p") )
+	{
+		if( !read_bool(value, &vga_1080p) )
+			return 0;
 	}
 	else if( !strcmp(name, "vga_allow_highdpi") )
 	{

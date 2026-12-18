@@ -337,7 +337,7 @@ bool toggleWaypoint(
 
   bool allowAction
     = Ambition::UserInterface::mouseCursorInArea(
-      Ambition::UserInterface::VIEWPORT
+      Ambition::UserInterface::worldViewport()
     ) && location->explored()
     && (location->is_firm() || location->is_town());
 

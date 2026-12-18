@@ -305,6 +305,7 @@ ZoomMatrix::ZoomMatrix() : land_disp_sort_array(sizeof(DisplaySort),100),
 //---------- Begin of function ZoomMatrix::init_para ------------//
 void ZoomMatrix::init_para()
 {
+	Lightning::set_clip(ZOOM_X1+4, ZOOM_Y1-4, ZOOM_X2-4, ZOOM_Y2-4);
 	init_rain = 0;
 	// #### begin Gilbert 7/10 ######//
 	rain.clear();

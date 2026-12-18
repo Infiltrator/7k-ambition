@@ -92,6 +92,17 @@ a bash shell, this can be accomplished by
 
     $ SKDATA=data src/7k-ambition
 
+#### 1080p gameplay
+
+Launch with `-1080p` to render the world at 1920×1080. For example, use
+`SKDATA=data src/7k-ambition -1080p` or add `-win` for a window. To enable
+this mode on every launch, set `vga_1080p = true` in `config.txt`.
+
+The map shows 53×32 tiles. The main menu and options retain their original
+800×600 layout. Desktop fullscreen scales to the display. In windowed mode
+the 1080p preset overrides `vga_window_width` and `vga_window_height`.
+Without this option the game keeps its original 800×600 rendering.
+
 #### Translations when running locally from source build
 
 In order to get translations working when running from the source build, you'll

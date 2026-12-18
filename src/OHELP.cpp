@@ -340,11 +340,14 @@ void Help::disp()
 			if( helpInfo->help_code[0] ) // only checking HelpInfo with location defined
 				continue;
 
-			if( spotX >= helpInfo->area_x1 && spotY >= helpInfo->area_y1 &&
-				 spotX <= helpInfo->area_x2 && spotY <= helpInfo->area_y2 )
+			// HELP.RES stores map button positions in the classic layout.
+			int offset = helpInfo->area_x1 >= VideoLayout::classic.width - VideoLayout::sidebarWidth
+				? VideoLayout::sidebarOffset() : 0;
+			if( spotX >= helpInfo->area_x1+offset && spotY >= helpInfo->area_y1 &&
+				 spotX <= helpInfo->area_x2+offset && spotY <= helpInfo->area_y2 )
 			{
 				const char *text_ptr = *helpInfo->help_text_ptr ? _(helpInfo->help_text_ptr) : helpInfo->help_text_ptr;
-				disp_help( (helpInfo->area_x1+helpInfo->area_x2)/2,
+				disp_help( offset + (helpInfo->area_x1+helpInfo->area_x2)/2,
 							  (helpInfo->area_y1+helpInfo->area_y2)/2,
 							  _(helpInfo->help_title), text_ptr );
 				break;

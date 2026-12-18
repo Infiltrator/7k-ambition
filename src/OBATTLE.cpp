@@ -239,6 +239,7 @@ void Battle::run_sim()
 {
 	err_when(!debug_sim_game_type);
 
+	vga.set_game_view(true);
 	info.disp_panel();
 	//info.init_random_seed(0);
 	//info.init_random_seed(869451513); // for testing marine
@@ -695,6 +696,7 @@ void Battle::run_replay()
 //
 void Battle::run_test()
 {
+	vga.set_game_view(true);
 	info.disp_panel();
 
 	info.init_random_seed(153542);

@@ -27,6 +27,8 @@
 #include "ambition/7kaaInterface/config.hh"
 
 #include <OMOUSE.h>
+#include <OMOUSECR.h>
+#include <utility>
 #include <OCOLTBL.h>
 #include <OSYS.h>
 #include <dbglog.h>
@@ -43,6 +45,9 @@ static int init_window_flags();
 static void init_window_size();
 
 //------ Define static class member vars ---------//
+
+VideoLayout::Size VideoLayout::game = VideoLayout::classic;
+VideoLayout::Size VideoLayout::screen = VideoLayout::classic;
 
 char    Vga::use_back_buf = 0;
 char    Vga::opaque_flag  = 0;
@@ -91,6 +96,8 @@ int Vga::init()
    if (SDL_Init(SDL_INIT_VIDEO))
       return 0;
 
+   VideoLayout::game = config_adv.vga_1080p ? VideoLayout::fullHD : VideoLayout::classic;
+   VideoLayout::screen = VideoLayout::classic;
    init_window_size();
 
    // Save the mouse position to restore after mode change. If we don't do
@@ -134,8 +141,8 @@ int Vga::init()
    texture = SDL_CreateTexture(renderer,
                                window_pixel_format,
                                SDL_TEXTUREACCESS_STREAMING,
-                               VGA_WIDTH,
-                               VGA_HEIGHT);
+                               VideoLayout::game.width,
+                               VideoLayout::game.height);
    if (!texture)
    {
       ERR("Could not create texture: %s\n", SDL_GetError());
@@ -162,13 +169,21 @@ int Vga::init()
    }
 
    target = SDL_CreateRGBSurface(0,
-                                 VGA_WIDTH,
-                                 VGA_HEIGHT,
+                                 VideoLayout::game.width,
+                                 VideoLayout::game.height,
                                  desktop_bpp,
                                  0, 0, 0, 0);
    if (!target)
    {
       return 0;
+   }
+
+   if( VideoLayout::fullHDEnabled() )
+   {
+      alternate_front.init(1, VideoLayout::game.width, VideoLayout::game.height);
+      alternate_back.init(0, VideoLayout::game.width, VideoLayout::game.height);
+      if( !alternate_front.surface || !alternate_back.surface )
+         return 0;
    }
 
    FilePath icon_path(sys.dir_image);
@@ -195,6 +210,8 @@ void Vga::deinit()
    SDL_SetRelativeMouseMode(SDL_FALSE);
    mouse_mode = MOUSE_INPUT_ABS;
 
+   alternate_front.deinit();
+   alternate_back.deinit();
    vga_back.deinit();
    if (sys.debug_session)
       vga_true_front.deinit();
@@ -794,16 +811,57 @@ void Vga::set_window_grab(WinGrab mode)
 //-------- End of function Vga::set_window_grab ----------//
 
 
+// Keep the game buffers intact while displaying fixed-size menu artwork.
+void Vga::set_game_view(bool active)
+{
+   const auto size = active ? VideoLayout::game : VideoLayout::classic;
+   if( !renderer || size.width == VGA_WIDTH )
+      return;
+
+   const bool wasHidden = mouse_cursor.hide_all_flag;
+   mouse.hide();
+   std::swap(vga_front.surface, alternate_front.surface);
+   std::swap(vga_back.surface, alternate_back.surface);
+   vga_front.set_default_buf_ptr();
+   vga_back.set_default_buf_ptr();
+   activate_pal(&vga_front);
+
+   int x = mouse.cur_x * size.width / VGA_WIDTH;
+   int y = mouse.cur_y * size.height / VGA_HEIGHT;
+   VideoLayout::screen = size;
+   if( config_adv.vga_keep_aspect_ratio )
+   {
+      SDL_RenderSetLogicalSize(renderer, VGA_WIDTH, VGA_HEIGHT);
+      // Account for the pillarboxing of 4:3 menus on a widescreen display.
+      if( mouse_mode == MOUSE_INPUT_ABS )
+      {
+         SDL_Rect viewport;
+         float sx, sy;
+         SDL_RenderGetViewport(renderer, &viewport);
+         SDL_RenderGetScale(renderer, &sx, &sy);
+         SDL_GetMouseState(&x, &y);
+         x = int(x / sx) - viewport.x;
+         y = int(y / sy) - viewport.y;
+      }
+   }
+   mouse.reset_boundary();
+   mouse.cur_x = SDL_clamp(x, mouse.bound_x1, mouse.bound_x2);
+   mouse.cur_y = SDL_clamp(y, mouse.bound_y1, mouse.bound_y2);
+   if( !wasHidden )
+      mouse.show();
+}
+
 //-------- Beginning of function Vga::flip ----------//
 void Vga::flip()
 {
    if( !is_inited() )
       return;
 
+	SDL_Rect screen = {0, 0, VGA_WIDTH, VGA_HEIGHT};
 	SDL_BlitSurface(vga_front.surface, NULL, target, NULL);
-	SDL_UpdateTexture(texture, NULL, target->pixels, target->pitch);
+	SDL_UpdateTexture(texture, &screen, target->pixels, target->pitch);
 	SDL_RenderClear(renderer);
-	SDL_RenderCopy(renderer, texture, NULL, NULL);
+	SDL_RenderCopy(renderer, texture, &screen, NULL);
 	SDL_RenderPresent(renderer);
 }
 //-------- End of function Vga::flip ----------//
@@ -1040,11 +1098,10 @@ static int init_window_flags()
 
 static void init_window_size()
 {
-   if( !config_adv.vga_full_screen_desktop )
+   if( !config_adv.vga_full_screen_desktop || VideoLayout::fullHDEnabled() )
    {
-      // must match game's native resolution
-      config_adv.vga_window_width = 800;
-      config_adv.vga_window_height = 600;
+      config_adv.vga_window_width = VideoLayout::game.width;
+      config_adv.vga_window_height = VideoLayout::game.height;
       return;
    }
 

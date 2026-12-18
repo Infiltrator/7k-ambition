@@ -424,7 +424,7 @@ bool detectUnitLeadershipStatusClick(
 
   constexpr auto PANEL_HEIGHT = 17;
   const auto panelClickArea
-    = Ambition::UserInterface::INFO_PANE_CONTENTS
+    = Ambition::UserInterface::infoPaneContents()
     .inner({ .top = top })
     .internal({ .height = PANEL_HEIGHT })
     .outer(2);
@@ -447,7 +447,7 @@ bool detectUnitListScroll(
 
   return Ambition::Input::detectScroll(
     true,
-    Ambition::UserInterface::INFO_PANE_CONTENTS,
+    Ambition::UserInterface::infoPaneContents(),
     Ambition::Input::STANDARD_ACTIVATIONS,
     {
       {
@@ -634,7 +634,7 @@ bool detectRallyButtonClick(
   }
 
   const auto buttonClickArea
-    = Ambition::UserInterface::RALLY_POINT_BUTTON.outer(2);
+    = Ambition::UserInterface::rallyPointButton().outer(2);
 
   if (mouse.single_click(
       buttonClickArea.start.left,
@@ -1013,7 +1013,7 @@ bool detectSpyScroll(
 
   return Ambition::Input::detectScroll(
     true,
-    Ambition::UserInterface::INFO_PANE_CONTENTS,
+    Ambition::UserInterface::infoPaneContents(),
     Ambition::Input::EXTENDED_ACTIVATIONS,
     {
       {
@@ -1048,7 +1048,7 @@ bool detectTownScroll(
 
   return Ambition::Input::detectScroll(
     true,
-    Ambition::UserInterface::INFO_PANE_CONTENTS,
+    Ambition::UserInterface::infoPaneContents(),
     Ambition::Input::EXTENDED_ACTIVATIONS,
     {
       {
@@ -1298,7 +1298,7 @@ void setOrClearRallyPoint(
   const auto location = world.get_loc(_7kaaX, _7kaaY);
   bool allowAction
     = Ambition::UserInterface::mouseCursorInArea(
-      Ambition::UserInterface::VIEWPORT
+      Ambition::UserInterface::worldViewport()
     ) && location->explored()
     && (location->is_firm() || location->is_town());
 
