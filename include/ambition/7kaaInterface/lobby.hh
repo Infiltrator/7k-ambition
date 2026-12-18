@@ -50,6 +50,11 @@ enum PlayerStatusTransition {
 };
 
 
+bool canStartNewMultiplayerGameWith(
+  const bool _7kaaCalculation,
+  const int playerCount
+);
+
 std::string checksumMismatchMessage(
   const std::string _7kaaCalculation
 );

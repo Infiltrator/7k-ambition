@@ -109,6 +109,31 @@ void updateChatHistoryScrollbar(
 );
 
 
+bool canStartNewMultiplayerGameWith(
+  const bool _7kaaCalculation,
+  const int playerCount
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return _7kaaCalculation;
+  }
+
+  assume(playerCount > 0);
+
+  if (playerCount == 1) {
+    return (
+      box.ask(
+        _("There are no other players in this lobby.  You are about to start a"
+          " multiplayer game by yourself."
+          "\nAre you sure that you want to proceed?"
+        ),
+        _("Yes")
+      )
+    );
+  }
+
+  return _7kaaCalculation;
+}
+
 std::string checksumMismatchMessage(
   const std::string _7kaaCalculation
 ) {

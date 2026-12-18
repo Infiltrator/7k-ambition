@@ -53,6 +53,9 @@ speaking, considered to be the player's experience.
 - Pressing `R` on the main menu will load the newest replay file instead of
   "NONAME.RPL".  Old replay files can be force-viewed by updating their file
   timestamps.  In future, there will be a list for selecting a replay file.
+- The game will now allow starting multiplayer games without any other players,
+  first asking for confirmation.  This is probably only useful for testing
+  purposes.
 
 
 ## [3.2.16] — 2026-12-09

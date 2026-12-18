@@ -3983,7 +3983,7 @@ int Game::mp_select_option(NewNationPara *nationPara, int *mpPlayerCount)
 				}
 			}
 		}
-		if( remote.is_host && startButton.detect() && regPlayerCount >= 2 )
+		if( remote.is_host && startButton.detect() && Ambition::Lobby::canStartNewMultiplayerGameWith(regPlayerCount >= 2, regPlayerCount) )
 		{
 			// see if all player is ready
 			short sumBalance = 0;
