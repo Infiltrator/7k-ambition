@@ -12158,8 +12158,436 @@ msgstr ""
 "點擊這個按鈕變更這個市場可以從哪一類連結的建築補貨。這讓你能控制這個市場的用"
 "途。"
 
-#~ msgid "Chinese (Traditional)"
-#~ msgstr "繁體中文"
+msgid "Chinese (Traditional)"
+msgstr "繁體中文"
 
-#~ msgid "Added a Traditional Chinese translation."
-#~ msgstr "新增繁體中文翻譯。"
+msgid "Added a Traditional Chinese translation."
+msgstr "新增繁體中文翻譯。"
+
+#: src/LocalizedUI.cpp
+msgid "Single Player"
+msgstr "單人遊戲"
+
+#: src/LocalizedUI.cpp
+msgid "Multiplayer"
+msgstr "多人連線"
+
+#: src/LocalizedUI.cpp
+msgid "Encyclopedia"
+msgstr "遊戲百科"
+
+#: src/LocalizedUI.cpp
+msgid "Hall of Fame"
+msgstr "名人堂"
+
+#: src/LocalizedUI.cpp
+msgid "Credits"
+msgstr "製作團隊"
+
+#: src/LocalizedUI.cpp
+msgid "Quit"
+msgstr "離開遊戲"
+
+#: src/LocalizedUI.cpp
+msgid "Training"
+msgstr "教學訓練"
+
+#: src/LocalizedUI.cpp
+msgid "New Game"
+msgstr "開始新遊戲"
+
+#: src/LocalizedUI.cpp
+msgid "Load Game"
+msgstr "載入遊戲"
+
+#: src/LocalizedUI.cpp
+msgid "Scenario"
+msgstr "劇本模式"
+
+#: src/LocalizedUI.cpp
+msgid "Options (O)"
+msgstr "選項設定 (O)"
+
+#: src/LocalizedUI.cpp
+msgid "Save Game (S)"
+msgstr "儲存遊戲 (S)"
+
+#: src/LocalizedUI.cpp
+msgid "Load Game (L)"
+msgstr "載入遊戲 (L)"
+
+#: src/LocalizedUI.cpp
+msgid "Retire"
+msgstr "隱退"
+
+#: src/LocalizedUI.cpp
+msgid "Quit to Main Menu"
+msgstr "返回主選單"
+
+#: src/LocalizedUI.cpp
+msgid "Quit to Windows"
+msgstr "離開至桌面"
+
+#: src/LocalizedUI.cpp
+msgid "Continue Game"
+msgstr "繼續遊戲"
+
+#: src/LocalizedUI.cpp
+msgid "Start"
+msgstr "開始"
+
+#: src/LocalizedUI.cpp
+msgid "Return"
+msgstr "返回"
+
+#: src/LocalizedUI.cpp
+msgid "Create"
+msgstr "建立"
+
+#: src/LocalizedUI.cpp
+msgid "Join"
+msgstr "加入"
+
+#: src/LocalizedUI.cpp
+msgid "Ready"
+msgstr "準備就緒"
+
+#: src/LocalizedUI.cpp
+msgid "Menu"
+msgstr "選單"
+
+#: src/LocalizedUI.cpp
+msgid "Load"
+msgstr "載入"
+
+#: src/LocalizedUI.cpp
+msgid "Save"
+msgstr "儲存"
+
+#: src/LocalizedUI.cpp
+msgid "Save New"
+msgstr "另存新檔"
+
+#: src/LocalizedUI.cpp
+msgid "Delete"
+msgstr "刪除"
+
+#: src/LocalizedUI.cpp
+msgid "Sound Effects Volume"
+msgstr "音效音量"
+
+#: src/LocalizedUI.cpp
+msgid "Music Volume"
+msgstr "音樂音量"
+
+#: src/LocalizedUI.cpp
+msgid "Silent"
+msgstr "靜音"
+
+#: src/LocalizedUI.cpp
+msgid "Low"
+msgstr "低"
+
+#: src/LocalizedUI.cpp
+msgid "High"
+msgstr "高"
+
+#: src/LocalizedUI.cpp
+msgid "Paused"
+msgstr "暫停"
+
+#: src/LocalizedUI.cpp
+msgid "Play Music"
+msgstr "播放音樂"
+
+#: src/LocalizedUI.cpp
+msgid "Help"
+msgstr "提示"
+
+#: src/LocalizedUI.cpp
+msgid "Brief"
+msgstr "簡略"
+
+#: src/LocalizedUI.cpp
+msgid "Detailed"
+msgstr "詳細"
+
+#: src/LocalizedUI.cpp
+msgid "Display News"
+msgstr "顯示新聞"
+
+#: src/LocalizedUI.cpp
+msgid "All"
+msgstr "全部"
+
+#: src/LocalizedUI.cpp
+msgid "Major"
+msgstr "重要"
+
+#: src/LocalizedUI.cpp
+msgid "Game Speed"
+msgstr "遊戲速度"
+
+#: src/LocalizedUI.cpp
+msgid "Scrolling Speed"
+msgstr "捲動速度"
+
+#: src/LocalizedUI.cpp
+msgid "Reports Background"
+msgstr "報表背景"
+
+#: src/LocalizedUI.cpp
+msgid "Opaque"
+msgstr "不透明"
+
+#: src/LocalizedUI.cpp
+msgid "Transparent"
+msgstr "透明"
+
+#: src/LocalizedUI.cpp
+msgid "Show Unit Identities"
+msgstr "顯示單位資訊"
+
+#: src/LocalizedUI.cpp
+msgid "Always"
+msgstr "永遠顯示"
+
+#: src/LocalizedUI.cpp
+msgid "Under Cursor"
+msgstr "游標指向"
+
+#: src/LocalizedUI.cpp
+msgid "Show Unit Paths"
+msgstr "顯示移動路徑"
+
+#: src/LocalizedUI.cpp
+msgid "World Map"
+msgstr "世界地圖"
+
+#: src/LocalizedUI.cpp
+msgid "Main Map"
+msgstr "主地圖"
+
+#: src/LocalizedUI.cpp
+msgid "Both"
+msgstr "兩者"
+
+#: src/LocalizedUI.cpp
+msgid "New Single Player Game"
+msgstr "開始新單人遊戲"
+
+#: src/LocalizedUI.cpp
+msgid "Basic Options"
+msgstr "基本選項"
+
+#: src/LocalizedUI.cpp
+msgid "Advanced Options I"
+msgstr "進階選項一"
+
+#: src/LocalizedUI.cpp
+msgid "Advanced Options II"
+msgstr "進階選項二"
+
+#: src/LocalizedUI.cpp
+msgid "Goals"
+msgstr "勝利目標"
+
+#: src/LocalizedUI.cpp
+msgid "Your Nationality"
+msgstr "選擇民族"
+
+#: src/LocalizedUI.cpp
+msgid "Your Color"
+msgstr "選擇顏色"
+
+#: src/LocalizedUI.cpp
+msgid "Computer Controlled Kingdoms"
+msgstr "電腦王國數"
+
+#: src/LocalizedUI.cpp
+msgid "Level I"
+msgstr "難度一"
+
+#: src/LocalizedUI.cpp
+msgid "Level II"
+msgstr "難度二"
+
+#: src/LocalizedUI.cpp
+msgid "Level III"
+msgstr "難度三"
+
+#: src/LocalizedUI.cpp
+msgid "Level IV"
+msgstr "難度四"
+
+#: src/LocalizedUI.cpp
+msgid "Level V"
+msgstr "難度五"
+
+#: src/LocalizedUI.cpp
+msgid "Custom"
+msgstr "自訂"
+
+#: src/LocalizedUI.cpp
+msgid "Terrain"
+msgstr "地形"
+
+#: src/LocalizedUI.cpp
+msgid "Standard"
+msgstr "標準"
+
+#: src/LocalizedUI.cpp
+msgid "Snow"
+msgstr "雪地"
+
+#: src/LocalizedUI.cpp
+msgid "Badlands"
+msgstr "荒地"
+
+#: src/LocalizedUI.cpp
+msgid "Land Mass"
+msgstr "陸地大小"
+
+#: src/LocalizedUI.cpp
+msgid "Your Name"
+msgstr "玩家名稱"
+
+#: src/LocalizedUI.cpp
+msgid "Explored"
+msgstr "已探索"
+
+#: src/LocalizedUI.cpp
+msgid "Unexplored"
+msgstr "未探索"
+
+#: src/LocalizedUI.cpp
+msgid "Fog of War"
+msgstr "戰爭迷霧"
+
+#: src/LocalizedUI.cpp
+msgid "On"
+msgstr "開啟"
+
+#: src/LocalizedUI.cpp
+msgid "Off"
+msgstr "關閉"
+
+#: src/LocalizedUI.cpp
+msgid "Human's Treasure"
+msgstr "玩家初始資源"
+
+#: src/LocalizedUI.cpp
+msgid "Computer's Treasure"
+msgstr "電腦初始資源"
+
+#: src/LocalizedUI.cpp
+msgid "Very Large"
+msgstr "極大"
+
+#: src/LocalizedUI.cpp
+msgid "Computer's Aggressiveness"
+msgstr "電腦侵略性"
+
+#: src/LocalizedUI.cpp
+msgid "Very High"
+msgstr "極高"
+
+#: src/LocalizedUI.cpp
+msgid "Defensive"
+msgstr "防禦型"
+
+#: src/LocalizedUI.cpp
+msgid "Offensive"
+msgstr "進攻型"
+
+#: src/LocalizedUI.cpp
+msgid "Random Kingdoms"
+msgstr "隨機王國配置"
+
+#: src/LocalizedUI.cpp
+msgid "Natural Resources at Start"
+msgstr "初始天然資源數"
+
+#: src/LocalizedUI.cpp
+msgid "Natural Resources Nearby?"
+msgstr "附近配置天然資源"
+
+#: src/LocalizedUI.cpp
+msgid "Independent Villages"
+msgstr "獨立村莊數量"
+
+#: src/LocalizedUI.cpp
+msgid "Few"
+msgstr "少"
+
+#: src/LocalizedUI.cpp
+msgid "More"
+msgstr "多"
+
+#: src/LocalizedUI.cpp
+msgid "Many"
+msgstr "極多"
+
+#: src/LocalizedUI.cpp
+msgid "Independent Village Resistance"
+msgstr "獨立村莊反抗度"
+
+#: src/LocalizedUI.cpp
+msgid "New Villages Emerge?"
+msgstr "出現新獨立村莊"
+
+#: src/LocalizedUI.cpp
+msgid "New Kingdoms Emerge?"
+msgstr "出現新王國"
+
+#: src/LocalizedUI.cpp
+msgid "Random Events"
+msgstr "隨機事件頻率"
+
+#: src/LocalizedUI.cpp
+msgid "Never"
+msgstr "從不"
+
+#: src/LocalizedUI.cpp
+msgid "Seldom"
+msgstr "極少"
+
+#: src/LocalizedUI.cpp
+msgid "Occasional"
+msgstr "偶爾"
+
+#: src/LocalizedUI.cpp
+msgid "Frequent"
+msgstr "頻繁"
+
+#: src/LocalizedUI.cpp
+msgid "A Kingdom will achieve Victory when:"
+msgstr "達成以下條件即可獲勝："
+
+#: src/LocalizedUI.cpp
+msgid "It Defeats all other Kingdoms"
+msgstr "擊敗所有其他王國"
+
+#: src/LocalizedUI.cpp
+msgid "All Fryhtans have been Destroyed and it achieves the highest Fryhtan Battling Score"
+msgstr "消滅所有弗萊坦並獲得最高弗萊坦戰鬥分數"
+
+#: src/LocalizedUI.cpp
+msgid "It achieves a Population of"
+msgstr "人口達到"
+
+#: src/LocalizedUI.cpp
+msgid "It reaches an Economic Score of"
+msgstr "經濟分數達到"
+
+#: src/LocalizedUI.cpp
+msgid "It reaches a Total Score of"
+msgstr "總分數達到"
+
+#: src/LocalizedUI.cpp
+msgid "The Goal must be achieved within"
+msgstr "限時達成目標"
+
+#: src/LocalizedUI.cpp
+msgid "Years"
+msgstr "年"

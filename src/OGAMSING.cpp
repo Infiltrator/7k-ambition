@@ -32,6 +32,7 @@
 #include <OMOUSE.h>
 #include <OFONT.h>
 #include <OIMGRES.h>
+#include <LocalizedUI.h>
 #include <ORACERES.h>
 #include <OINFO.h>
 #include <OBUTT3D.h>
@@ -537,6 +538,8 @@ static int select_option()
 
 					Ambition::Draw::randomCivilisationSelectionButton(false);
 
+					localize_spg_page( &vga_back, optionMode );
+
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RACE )
@@ -573,6 +576,7 @@ static int select_option()
 				{
 					image_menu.put_to_buf( &vga_back, "SPG-O1");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					localize_spg_page( &vga_back, optionMode );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_MAP_ID )
@@ -600,6 +604,7 @@ static int select_option()
 				{
 					image_menu.put_to_buf( &vga_back, "SPG-O2");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					localize_spg_page( &vga_back, optionMode );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_RAW )
@@ -634,6 +639,7 @@ static int select_option()
 				{
 					image_menu.put_to_buf( &vga_back, "SPG-GOAL");
 					image_menu.put_back( 234, 15, menuTitleBitmap);
+					localize_spg_page( &vga_back, optionMode );
 					vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 				}
 				if( refreshFlag & SGOPTION_CLEAR_ENEMY )
