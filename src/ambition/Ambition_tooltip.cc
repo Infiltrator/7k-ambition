@@ -25,6 +25,7 @@
 
 #include "Ambition_tooltip.hh"
 
+#include <SDL_pixels.h>
 #include <SDL_timer.h>
 #include <algorithm>
 #include <optional>
@@ -273,7 +274,9 @@ int colourOf(
   case Tone::Negative:
     return V_RED;
   case Tone::Subdued:
-    return VGA_GRAY + 5;
+    /* Dark enough to read easily on the white background, while still
+     * lighter than the black of normal text. */
+    return VGA_GRAY + 4;
   case Tone::Normal:
     break;
   }
@@ -282,11 +285,58 @@ int colourOf(
 }
 
 /**
+ * Recolour printed text, keeping only the strokes of its glyphs.
+ *
+ * The 7kaa fonts draw every glyph with a dark body and a light shadow to its
+ * right and below, made for dark backgrounds.  On the white tooltip the shadow
+ * cannot be seen in its own colour, but recolouring it along with the body
+ * would make every stroke a pixel thicker and fill in small letters, which
+ * blurs the text.  So the body, the darkest colour present, gets the new
+ * colour and everything else is left out.
+ */
+void recolourGlyphs(
+  char* const pixels,
+  const int pixelCount,
+  const SDL_Palette* const palette,
+  const int colour
+) {
+  const auto brightness = [palette](const unsigned char index) {
+    if (!palette || index >= palette->ncolors) {
+      return 0;
+    }
+    const auto& rgb = palette->colors[index];
+    return rgb.r * 299 + rgb.g * 587 + rgb.b * 114;
+  };
+
+  auto body = -1;
+  for (auto i = 0; i < pixelCount; i++) {
+    const auto index = static_cast<unsigned char>(pixels[i]);
+    if (index != TRANSPARENT_CODE
+      && (body < 0 || brightness(index) < brightness(body))
+    ) {
+      body = index;
+    }
+  }
+
+  std::transform(
+    pixels,
+    pixels + pixelCount,
+    pixels,
+    [body, colour](const char pixel) {
+      const auto index = static_cast<unsigned char>(pixel);
+      if (index == TRANSPARENT_CODE) {
+        return pixel;
+      }
+      return static_cast<char>(index == body ? colour : TRANSPARENT_CODE);
+    }
+  );
+}
+
+/**
  * Print text in the given tone, cut off at the given width.
  *
  * The 7kaa fonts are bitmaps in fixed colours, so to colour the text it is
- * printed into a separate bitmap first, whose visible pixels are then
- * recoloured.
+ * printed into a separate bitmap first, whose glyphs are then recoloured.
  */
 void printText(
   VgaBuf& buffer,
@@ -310,13 +360,11 @@ void printText(
 
   const auto colour = colourOf(tone);
   if (colour >= 0) {
-    std::replace_if(
+    recolourGlyphs(
       pixels,
-      pixels + size.width * size.height,
-      [](const char pixel) {
-        return static_cast<unsigned char>(pixel) != TRANSPARENT_CODE;
-      },
-      static_cast<char>(colour)
+      size.width * size.height,
+      buffer.surface->format->palette,
+      colour
     );
   }
 
