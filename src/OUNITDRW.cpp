@@ -46,6 +46,40 @@
 #undef DEBUG
 #endif
 
+// Resolve the visible role on demand. Training, promotion and disguise changes
+// do not change sprite_id or the animation state used by the simulation.
+char* Unit::civilian_bitmap(SpriteFrame& frame)
+{
+	if( !frame.civilian_id || rank_id != RANK_SOLDIER || !is_civilian()
+		 || !Ambition::Config::enhancementsAvailable() )
+		return nullptr;
+
+	// Match the map's skill icons. A hidden occupation must not give away a spy.
+	int tool = 0;
+	switch( skill.skill_id )
+	{
+		case SKILL_CONSTRUCTION:
+		case SKILL_MFT:      tool = frame.hammer_id; break;
+		case SKILL_MINING:   tool = frame.pick_id; break;
+		case SKILL_RESEARCH: tool = frame.scroll_id; break;
+	}
+	int id = tool && (is_own() || config.show_ai_info) ? tool : frame.civilian_id;
+	return sprite_frame_res.civilian_bitmap(id, frame);
+}
+
+// Hit testing and depth sorting must use the same footprint as drawing.
+void Unit::update_abs_pos(SpriteFrame* frame)
+{
+	if( frame )
+		Sprite::update_abs_pos(frame);
+	else
+	{
+		SpriteFrame visible = *cur_sprite_frame();
+		civilian_bitmap(visible);
+		Sprite::update_abs_pos(&visible);
+	}
+}
+
 //--------- Begin of function Unit::draw ---------//
 //
 // update Unit::draw_outlined() also
@@ -55,23 +89,25 @@ void Unit::draw(const int outlined)
 	//--------- draw sprite on the zoom window ---------//
 
 	int needMirror;
-	SpriteFrame* spriteFrame = cur_sprite_frame(&needMirror);
-	update_abs_pos(spriteFrame);
+	SpriteFrame frame = *cur_sprite_frame(&needMirror);
+	char* bitmapPtr = civilian_bitmap(frame);
+	update_abs_pos(&frame);
 
 	err_when(!sprite_info->res_bitmap.initialized()); 
 
-	char* bitmapPtr = sprite_info->res_bitmap.read_imported(spriteFrame->bitmap_offset);
+	if( !bitmapPtr )
+		bitmapPtr = sprite_info->res_bitmap.read_imported(frame.bitmap_offset);
 
 	//-------- check if the sprite is inside the view area --------//
 
 	int x1 = abs_x1-World::view_top_x;  // the sprite's position in the view window
 
-	if( x1 <= -spriteFrame->width || x1 >= ZOOM_WIDTH )   // out of the view area, not even a slight part of it appears in the view area
+	if( x1 <= -frame.width || x1 >= ZOOM_WIDTH )   // out of the view area, not even a slight part of it appears in the view area
 		return;
 
 	int y1 = abs_y1-World::view_top_y;
 
-	if( y1 <= -spriteFrame->height || y1 >= ZOOM_HEIGHT )
+	if( y1 <= -frame.height || y1 >= ZOOM_HEIGHT )
 		return;
 
 	//------- decide which approach to use for displaying -----//

@@ -374,6 +374,7 @@ public:
 			  void validate_team();
 
 	virtual void draw(const int outlined = 0);
+	void update_abs_pos(SpriteFrame* frame = nullptr) override;
 	virtual void draw_outlined();
 			  void draw_selected();
 			  void draw_skill_icon();
@@ -584,6 +585,8 @@ public:
 	virtual	void	init_crc(UnitCrc *c);
 
 private:
+	char* civilian_bitmap(SpriteFrame& frame);
+
 	//------------------ idle functions -------------------//
 	int            reactivate_idle_action();
 	int            idle_detect_attack(int startLoc=0, int dimensionInput=0, char defenseMode=0); // detect target to attack

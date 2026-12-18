@@ -3,3 +3,30 @@ the resource archives. To get more information on the format type of each
 resource file, see the development section of the wiki at 7kfans.com.
 
 These programs are not for downstream packaging.
+
+Civilian sprites
+----------------
+
+The game ships with the rendered archive. To regenerate it from the repository
+root, use a C++17 compiler and run the check with Python 3.
+
+    g++ -std=c++17 -O3 -pthread tools/civilian.cpp -o /tmp/7k-civilian
+    /tmp/7k-civilian data/RESOURCE/CIVILIAN.RES
+    python3 tools/check-civilian
+
+The offline renderer samples each elliptical ring at 96 points. It keeps
+the four original cross sections of each oval and interpolates 20 bands
+between consecutive sections. It renders five directions with a 44-degree
+camera elevation, using the zoom and ground line in each Costume entry.
+The renderer projects the shadow onto the ground and resolves four samples
+per axis into PAL_STD colours, keeping nation colours remappable.
+The game supplies the three mirrored views, animation timing, nation colours
+and selection outline. No original sprite bitmap or change to STD.SET is
+required to generate the archive.
+
+CIVILIAN.RES is a ResourceIdx archive. Each record starts with signed byte
+offsets from the tile origin, then a compressed ICN bitmap. The keys match
+the SFRAME file names. For each regular movement pose such as CH-M2-1, the
+hammer, pick and scroll variants use CH-H2-1, CH-P2-1 and CH-S2-1. The first
+movement pose doubles as the idle pose. The checker compares those keys with
+STD.SET and verifies the decoded sizes, mirror alignment and palette markers.

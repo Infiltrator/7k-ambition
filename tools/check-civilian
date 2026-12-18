@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Check the civilian archive against the game's installed animation keys."""
+
+import struct
+from pathlib import Path
+
+resources = Path(__file__).resolve().parents[1] / 'data' / 'RESOURCE'
+
+
+def records(data):
+    count, = struct.unpack_from('<H', data)
+    index = [struct.unpack_from('<9sI', data, 2 + 13*i) for i in range(count + 1)]
+    assert index[0][1] == 2 + 13*(count + 1) and index[-1][1] == len(data)
+    result = {}
+    for (key, start), (_, end) in zip(index, index[1:]):
+        key = key.rstrip(b'\0')
+        assert start < end and key and key not in result, key
+        result[key] = data[start:end]
+    return result
+
+
+def rows(db):
+    count, start, length = struct.unpack_from('<IHH', db, 4)
+    for i in range(count):
+        offset = start + i*length
+        yield db[offset+1:offset+length]
+
+
+def check_bitmap(key, record):
+    # The renderer centres the crop on the horizontal mirror axis at x=16.
+    x, y, w, h = struct.unpack_from('<bbHH', record)
+    assert w > 0 and 2*x + w == 32 and h > 0 and y < 32, key
+    cursor = 6
+    remaining = w*h
+    colours = set()
+    while remaining > 0:
+        pixel = record[cursor]
+        cursor += 1
+        if pixel == 0xf8:
+            skip = record[cursor]
+            assert skip > 7, key
+            cursor += 1
+            remaining -= skip
+        elif pixel > 0xf8:
+            remaining -= 256 - pixel
+        else:
+            colours.add(pixel)
+            remaining -= 1
+    assert remaining == 0 and record[cursor:] in (b'', b'\0'), key
+    assert 0xf2 in colours and colours.intersection(range(0xe0, 0xe8)), key
+
+
+tables = records((resources / 'STD.SET').read_bytes())
+races = {row[:8] for row in rows(tables[b'RACE'])}
+expected, other = set(), set()
+for row in rows(tables[b'SFRAME']):
+    key = row[28:36].rstrip()
+    if row[:8] not in races:
+        other.add(key)
+        continue
+    expected.add(key)
+    if row[8:10] == b'M ':
+        expected.update(key.replace(b'-M', tool) for tool in (b'-H', b'-P', b'-S'))
+
+poses = records((resources / 'CIVILIAN.RES').read_bytes())
+assert poses.keys() == expected, poses.keys() ^ expected
+assert not other.intersection(poses)
+for name, bitmap in poses.items():
+    check_bitmap(name, bitmap)
+print(f'Checked {len(poses)} civilian sprites for {len(races)} cultures.')

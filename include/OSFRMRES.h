@@ -28,6 +28,7 @@
 #include <ALL.h>
 #endif
 
+#include <ORESX.h>
 
 //-------- Define struct SpriteFrameRec ----------//
 
@@ -57,6 +58,8 @@ struct SpriteFrame
 	char  offset_x, offset_y;
 	short width, height;
 	uint32_t bitmap_offset;
+	// Optional records in CIVILIAN.RES. Zero keeps the original appearance.
+	short civilian_id, hammer_id, pick_id, scroll_id;
 };
 
 //--------- Define class SpriteFrameRes --------//
@@ -69,6 +72,7 @@ public:
 
 private:
 	SpriteFrame* sprite_frame_array;
+	ResourceIdx civilian_sprites;
 
 public:
 	SpriteFrameRes() 	{ init_flag=0; }
@@ -77,6 +81,7 @@ public:
 	void deinit();
 
 	void load_info();
+	char* civilian_bitmap(int id, SpriteFrame& frame);
 
 	#ifdef DYNARRAY_DEBUG_ELEMENT_ACCESS
 		SpriteFrame* operator[](int recNo);

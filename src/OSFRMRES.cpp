@@ -23,6 +23,9 @@
 
 #include <OGAMESET.h>
 #include <OSFRMRES.h>
+#include <OMISC.h>
+#include <unordered_map>
+#include <string>
 
 //-------- define file name -----------//
 
@@ -51,6 +54,7 @@ void SpriteFrameRes::deinit()
 	if( init_flag )
 	{
 		delete[] sprite_frame_array;
+		civilian_sprites.deinit();
 
 		init_flag=0;
 	}
@@ -72,6 +76,21 @@ void SpriteFrameRes::load_info()
 
 	memset( sprite_frame_array, 0, sizeof(SpriteFrame)*sprite_frame_count );
 
+	// Use the frame name so repeated poses and mirrored directions share art.
+	// Older data installations without this archive retain the original sprites.
+	std::unordered_map<std::string, short> poses;
+	if( misc.is_file_exist(DIR_RES "CIVILIAN.RES") )
+	{
+		civilian_sprites.init(DIR_RES "CIVILIAN.RES", 1);
+		for( int id=1; id<=civilian_sprites.rec_count; ++id )
+			poses.emplace(civilian_sprites.data_name(id), id);
+	}
+
+	auto pose_id = [&poses](const char* key) -> short {
+		auto found = poses.find(key);
+		return found == poses.end() ? 0 : found->second;
+	};
+
 	//--------- read in frame information ---------//
 
 	for( i=0 ; i<dbSpriteFrame->rec_count() ; i++ )
@@ -86,10 +105,38 @@ void SpriteFrameRes::load_info()
 		spriteFrame->height = misc.atoi(frameRec->height, frameRec->HEIGHT_LEN);
 
 		memcpy( &spriteFrame->bitmap_offset, frameRec->bitmap_offset, sizeof(uint32_t) );
+
+		if( poses.empty() )
+			continue;
+
+		char name[SpriteFrameRec::FILE_NAME_LEN+1];
+		misc.rtrim_fld(name, frameRec->file_name, SpriteFrameRec::FILE_NAME_LEN);
+		spriteFrame->civilian_id = pose_id(name);
+		// Only regular walk/idle poses have tool variants, e.g. CH-M2-1.
+		if( spriteFrame->civilian_id && frameRec->action[0]=='M' && name[3]=='M' )
+		{
+			name[3] = 'H';
+			spriteFrame->hammer_id = pose_id(name);
+			name[3] = 'P';
+			spriteFrame->pick_id = pose_id(name);
+			name[3] = 'S';
+			spriteFrame->scroll_id = pose_id(name);
+		}
 	}
 }
 //-------- End of function SpriteFrameRes::load_info ---------//
 
+
+// Each record has a signed x/y anchor followed by a compressed ICN.
+char* SpriteFrameRes::civilian_bitmap(int id, SpriteFrame& frame)
+{
+	char* record = civilian_sprites.get_data(id);
+	frame.offset_x = record[0];
+	frame.offset_y = record[1];
+	memcpy(&frame.width, record+2, sizeof(frame.width));
+	memcpy(&frame.height, record+4, sizeof(frame.height));
+	return record+2;
+}
 
 #ifdef DYNARRAY_DEBUG_ELEMENT_ACCESS
 

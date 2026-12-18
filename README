@@ -26,6 +26,18 @@ We are further indebted to the 7kfans team for all of the work put into _Seven
 Kingdoms: Ancient Adversaries_, including, but not limited to, getting it to a
 point where it is playable in multiplayer on modern machines.
 
+### Civilian sprites
+
+Enhanced, Advanced and Ambition modes show civilians from all ten cultures
+in everyday clothing on the world map. Builders and factory workers carry
+hammers, miners carry picks and researchers carry scrolls. Tools appear
+when standing or walking and follow the visibility rules for map skill icons.
+Soldiers, generals, kings and rebels keep their military appearance.
+
+Classic mode uses the original graphics. If `RESOURCE/CIVILIAN.RES` is absent,
+the game falls back to those graphics in all modes. See `tools/README` for
+instructions on rebuilding and checking the optional artwork.
+
 
 System Requirements
 ---------
