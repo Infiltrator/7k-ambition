@@ -24,6 +24,7 @@
 #include "ambition/7kaaInterface/config.hh"
 #include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/draw.hh"
+#include "ambition/7kaaInterface/tooltip.hh"
 
 #include <OVGA.h>
 #include <vga_util.h>
@@ -531,6 +532,8 @@ void Sys::disp_frame()
 
 	if( option_menu.is_active() )
 	{
+		Ambition::Tooltip::beginFrame();		// the options menu covers everything that has a tooltip
+
 		// ##### begin Gilbert 3/11 ######//
 		option_menu.disp(need_redraw_flag);
 		// ##### end Gilbert 3/11 ######//
@@ -546,6 +549,8 @@ void Sys::disp_frame()
 			dirt_array.process();
 			rock_array.process();
 		}
+
+		Ambition::Tooltip::beginFrame();		// the interface attaches this frame's tooltips while it is drawn below
 
 		// -------- re-draw the whole screen if needed, such as after task switching ---------//
 

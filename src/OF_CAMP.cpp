@@ -27,6 +27,8 @@
 #include "ambition/7kaaInterface/config.hh"
 #include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/draw.hh"
+#include "ambition/7kaaInterface/tooltip.hh"
+#include "ambition/7kaaInterface/unit.hh"
 
 #include <OINFO.h>
 #include "OVGABUF.h"
@@ -607,9 +609,11 @@ void FirmCamp::disp_camp_info(int dispY1, int refreshFlag)
 	{
 		str  = _("Loyalty");
 		str += ":";
+		const int labelX1 = x1;
 		x1 = font_san.put( x1, y, str );
 
-		int x2 = info.disp_loyalty( x1, y-1, x1, overseerUnit->loyalty, overseerUnit->target_loyalty, nation_recno, refreshFlag );
+		int x2 = info.disp_loyalty( x1, y-1, x1, overseerUnit->loyalty, Ambition::Unit::calculateTargetLoyalty(overseerUnit, overseerUnit->target_loyalty), nation_recno, refreshFlag );
+		Ambition::Tooltip::unitLoyalty( labelX1, y-1, x2, y+12, overseerUnit );
 
 		if( overseerUnit->spy_recno )
 		{

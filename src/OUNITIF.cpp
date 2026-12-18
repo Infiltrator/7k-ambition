@@ -23,6 +23,7 @@
 
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/tooltip.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
 #include <KEY.h>
@@ -1180,10 +1181,12 @@ void Unit::disp_unit_info(int dispY1, int refreshFlag)
 			 true_nation_recno() == nation_array.player_recno )
 		{
 			font_san.field( x, y, _("Loyalty"), x+92, spy_array[spy_recno]->spy_loyalty, 1, INFO_X2-2, refreshFlag);
+			Ambition::Tooltip::spyLoyalty( x, y, INFO_X2-2, y+15, spy_array[spy_recno] );
 		}
 		else if( nation_recno )
 		{
 			info.disp_loyalty( x, y, x+92, loyalty, Ambition::Unit::calculateTargetLoyalty(this, target_loyalty), nation_recno, refreshFlag );
+			Ambition::Tooltip::unitLoyalty( x, y, INFO_X2-2, y+15, this );
 		}
 
 		y+=16;

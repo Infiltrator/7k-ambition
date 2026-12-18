@@ -1,0 +1,728 @@
+/*
+ * Seven Kingdoms: Ambition
+ *
+ * Copyright 2026 cashzero
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/**
+ * @file
+ *
+ * Implementation file for Ambition::Loyalty.
+ */
+
+#include "Ambition_loyalty.hh"
+
+#include <algorithm>
+#include <utility>
+
+#define _AMBITION_IMPLEMENTATION
+#include "pragma_silence_7kaa_warnings.hh"
+#include "ConfigAdv.h"
+#include "GAMEDEF.h"
+#include "OFIRM.h"
+#include "OFIRMA.h"
+#include "OFIRMID.h"
+#include "OMISC.h"
+#include "ONATIONA.h"
+#include "ORACERES.h"
+#include "OSKILL.h"
+#include "OSPY.h"
+#include "OTOWN.h"
+#include "OUNIT.h"
+#pragma GCC diagnostic pop
+
+#include "format.hh"
+#include "gettext.h"
+
+
+namespace Ambition::Loyalty {
+
+using UserInterface::Tooltip::Content;
+using UserInterface::Tooltip::Tone;
+
+namespace {
+
+constexpr auto MINIMUM_LOYALTY = 0;
+constexpr auto MAXIMUM_LOYALTY = 100;
+
+/**
+ * Adds up the factors of a Breakdown, recording each one, and recording any
+ * time the total is held within limits as a factor of its own, so that the
+ * factors shown always add up to the target.
+ */
+class Total {
+public:
+  explicit Total(
+    Breakdown& breakdown
+  ) : _breakdown(breakdown) {
+  }
+
+  void add(
+    std::string description,
+    const int amount
+  ) {
+    _sum += amount;
+    if (amount != 0) {
+      _breakdown.factors.push_back({ std::move(description), amount });
+    }
+  }
+
+  void limit(
+    const int minimum,
+    const int maximum
+  ) {
+    const auto limited = std::clamp(_sum, minimum, maximum);
+    if (limited == _sum) {
+      return;
+    }
+
+    _breakdown.factors.push_back({
+      .description = limited > _sum
+        ? format(_("Cannot fall below %d"), minimum)
+        : format(_("Cannot exceed %d"), maximum),
+      .amount = limited - _sum,
+      .limit = true,
+    });
+    _sum = limited;
+  }
+
+  int value(
+  ) const {
+    return _sum;
+  }
+
+private:
+  Breakdown& _breakdown;
+  int _sum = 0;
+};
+
+
+std::string signedNumber(
+  const int number
+) {
+  return (number > 0 ? "+" : "") + std::to_string(number);
+}
+
+std::string raceName(
+  const int _7kaaRaceId
+) {
+  return _(race_res[_7kaaRaceId]->name);
+}
+
+/**
+ * The leader whose leadership counts towards a Soldier's loyalty, if any.
+ *
+ * The same as Unit::is_leader_in_range(), except that it does not clear the
+ * leader of a Unit whose leader has died, as the interface must not change the
+ * game.
+ */
+::Unit* leaderInCommand(
+  ::Unit* _7kaaUnit
+) {
+  const auto leaderRecordNumber = _7kaaUnit->leader_unit_recno;
+  if (!leaderRecordNumber || unit_array.is_deleted(leaderRecordNumber)) {
+    return nullptr;
+  }
+
+  const auto leader = unit_array[leaderRecordNumber];
+  if (!config_adv.unit_loyalty_require_local_leader) {
+    return leader;
+  }
+
+  if (!leader->is_visible() && leader->unit_mode == UNIT_MODE_CONSTRUCT) {
+    return nullptr;
+  }
+
+  short leaderLeft, leaderTop, left, top;
+  leader->get_cur_loc2(leaderLeft, leaderTop);
+  _7kaaUnit->get_cur_loc2(left, top);
+
+  if (leaderLeft >= 0
+    && misc.points_distance(left, top, leaderLeft, leaderTop)
+      <= EFFECTIVE_LEADING_DISTANCE
+  ) {
+    return leader;
+  }
+
+  return nullptr;
+}
+
+/** As in Unit::commander_power(). */
+void addCommanderPower(
+  Total& total,
+  ::Unit* _7kaaUnit
+) {
+  if (_7kaaUnit->unit_mode != UNIT_MODE_OVERSEE) {
+    const auto memberCount
+      = _7kaaUnit->team_info ? _7kaaUnit->team_info->member_count : 0;
+    total.add(
+      format(_("Units under command (%d)"), memberCount),
+      memberCount * 3
+    );
+    return;
+  }
+
+  const auto _7kaaFirm = firm_array[_7kaaUnit->unit_mode_para];
+
+  if (_7kaaFirm->firm_id == FIRM_CAMP) {
+    for (auto i = _7kaaFirm->linked_town_count - 1; i >= 0; i--) {
+      if (_7kaaFirm->linked_town_enable_array[i] != LINK_EE) {
+        continue;
+      }
+
+      const auto _7kaaTown = town_array[_7kaaFirm->linked_town_array[i]];
+      const auto campCount = _7kaaTown->linked_active_camp_count();
+      const std::string townName = _7kaaTown->town_name();
+      total.add(
+        campCount > 1
+          ? format(
+            _("Population of %s (%d), shared by %d Forts"),
+            townName.c_str(),
+            _7kaaTown->population,
+            campCount
+          )
+          : format(
+            _("Population of %s (%d)"),
+            townName.c_str(),
+            _7kaaTown->population
+          ),
+        _7kaaTown->population / campCount
+      );
+    }
+
+    total.add(
+      format(_("Soldiers under command (%d)"), _7kaaFirm->worker_count),
+      _7kaaFirm->worker_count * 3
+    );
+  } else if (_7kaaFirm->firm_id == FIRM_BASE) {
+    const std::string firmName = _7kaaFirm->firm_name();
+    total.add(format(_("In command of %s"), firmName.c_str()), 60);
+  }
+}
+
+void addBreakdown(
+  Content& content,
+  const Breakdown& breakdown
+) {
+  if (!breakdown.fixedReason.empty()) {
+    content.text(breakdown.fixedReason);
+  } else {
+    for (const auto& factor : breakdown.factors) {
+      if (factor.limit) {
+        content.value(
+          factor.description,
+          signedNumber(factor.amount),
+          Tone::Subdued
+        );
+      } else {
+        content.modifier(factor.description, factor.amount);
+      }
+    }
+    for (const auto& remark : breakdown.remarks) {
+      content.text(remark, Tone::Subdued);
+    }
+  }
+
+  content.separator();
+  content.value(_("Target loyalty"), std::to_string(breakdown.target));
+}
+
+/**
+ * How loyalty moves towards its target each month, as in
+ * Unit::update_loyalty() and Firm::update_loyalty().
+ */
+void addMonthlyChange(
+  Content& content,
+  const int current,
+  const int target
+) {
+  if (target > current) {
+    const auto difference = target - current;
+    content.text(
+      format(
+        _("Rises by %d at the next monthly update."),
+        std::min(difference, std::max(1, difference / 10))
+      ),
+      Tone::Subdued
+    );
+  } else if (target < current) {
+    content.text(_("Falls by 1 at each monthly update."), Tone::Subdued);
+  } else {
+    content.text(_("Has reached its target."), Tone::Subdued);
+  }
+}
+
+void addNoFoodWarning(
+  Content& content,
+  const int _7kaaNationRecordNumber
+) {
+  if (nation_array[_7kaaNationRecordNumber]->food > 0) {
+    return;
+  }
+
+  content.text(
+    format(
+      _("There is no food, so loyalty falls by 1 every %d days."),
+      NO_FOOD_LOYALTY_DECREASE_INTERVAL
+    ),
+    Tone::Negative
+  );
+}
+
+/** The factors and timing of a Town's loyalty, without a title. */
+void addTownRace(
+  Content& content,
+  Town* _7kaaTown,
+  const int _7kaaRaceId
+) {
+  const auto breakdown = ofTownRace(_7kaaTown, _7kaaRaceId);
+  addBreakdown(content, breakdown);
+
+  /* The Town only recalculates its target every 15 days (in
+   * Town::next_day()), and moves towards the last one until then. */
+  const auto raceIndex = _7kaaRaceId - 1;
+  const auto current = _7kaaTown->race_loyalty_array[raceIndex];
+  const int heading = _7kaaTown->race_target_loyalty_array[raceIndex];
+  if (heading != breakdown.target) {
+    content.text(
+      format(
+        _("The Town updates its target every 15 days.  Until then, loyalty heads towards %d."),
+        heading
+      ),
+      Tone::Subdued
+    );
+  }
+
+  /* As in Town::update_loyalty(). */
+  if (current < heading) {
+    if (!_7kaaTown->has_linked_own_camp && _7kaaTown->has_linked_enemy_camp) {
+      content.text(
+        _("Cannot rise while the Town is linked to enemy Forts but none of your own."),
+        Tone::Negative
+      );
+    } else {
+      content.text(
+        format(
+          _("Rises by %.1f every 5 days."),
+          std::max((heading - current) / 30, 0.5f)
+        ),
+        Tone::Subdued
+      );
+    }
+  } else if (current > heading) {
+    content.text(
+      format(
+        _("Falls by %.1f every 5 days."),
+        std::max((current - heading) / 30, 0.5f)
+      ),
+      Tone::Subdued
+    );
+  } else {
+    content.text(_("Has reached its target."), Tone::Subdued);
+  }
+}
+
+} // namespace
+
+
+Breakdown ofCampWorker(
+  Firm* _7kaaFirm,
+  const Worker* _7kaaWorker
+) {
+  Breakdown breakdown;
+
+  if (!_7kaaFirm->overseer_recno) {
+    breakdown.fixedReason
+      = _("Without a General in command, loyalty does not change.");
+    breakdown.target = _7kaaWorker->worker_loyalty;
+    return breakdown;
+  }
+
+  /* As in Worker::target_loyalty(). */
+  const auto overseer = unit_array[_7kaaFirm->overseer_recno];
+  const auto leadership = overseer->skill.get_skill(SKILL_LEADING);
+
+  Total total(breakdown);
+  total.add(_("Base loyalty"), 30);
+  total.add(
+    format(_("Leadership of %s (%d)"), overseer->unit_name(), leadership),
+    leadership / 2
+  );
+  total.add(
+    format(_("Own combat level (%d)"), _7kaaWorker->combat_level),
+    -(_7kaaWorker->combat_level / 2)
+  );
+  if (_7kaaWorker->skill_level > leadership) {
+    total.add(
+      format(
+        _("Own skill level (%d) above the General's leadership"),
+        _7kaaWorker->skill_level
+      ),
+      -(_7kaaWorker->skill_level - leadership)
+    );
+  }
+  if (overseer->rank_id == RANK_KING) {
+    total.add(_("Led by the King"), 20);
+  }
+  if (race_res.is_same_race(_7kaaWorker->race_id, overseer->race_id)) {
+    total.add(_("Same race as the General"), 20);
+  }
+  total.limit(MINIMUM_LOYALTY, MAXIMUM_LOYALTY);
+
+  breakdown.target = total.value();
+  return breakdown;
+}
+
+Breakdown ofSpy(
+  const Spy* _7kaaSpy
+) {
+  Breakdown breakdown;
+
+  /* As in Spy::update_loyalty(). */
+  const auto _7kaaNation = nation_array[_7kaaSpy->true_nation_recno];
+  const auto reputation = static_cast<int>(_7kaaNation->reputation);
+  const auto rating = _7kaaNation->overall_rank_rating();
+
+  Total total(breakdown);
+  total.add(_("Base loyalty"), 50);
+  total.add(
+    format(_("Kingdom reputation (%d)"), reputation),
+    reputation / 4
+  );
+  total.add(format(_("Kingdom rating (%d)"), rating), rating / 4);
+  if (_7kaaSpy->race_id == _7kaaNation->race_id) {
+    total.add(_("Same race as the King"), 20);
+  }
+  /* The game only limits the maximum; the minimum cannot be reached. */
+  total.limit(MINIMUM_LOYALTY, MAXIMUM_LOYALTY);
+
+  breakdown.target = total.value();
+  return breakdown;
+}
+
+Breakdown ofTownRace(
+  Town* _7kaaTown,
+  const int _7kaaRaceId
+) {
+  Breakdown breakdown;
+
+  if (!_7kaaTown->nation_recno) {
+    return breakdown;
+  }
+
+  /* As in Town::update_target_loyalty(). */
+  const auto raceIndex = _7kaaRaceId - 1;
+  const auto _7kaaNation = nation_array[_7kaaTown->nation_recno];
+  const auto reputation = static_cast<int>(_7kaaNation->reputation);
+  const auto racePopulation = _7kaaTown->race_pop_array[raceIndex];
+  const auto joblessPopulation = _7kaaTown->jobless_race_pop_array[raceIndex];
+  const auto harmony = _7kaaTown->race_harmony(_7kaaRaceId);
+
+  Total total(breakdown);
+  total.add(
+    format(
+      _("%s are %d%% of the population"),
+      raceName(_7kaaRaceId).c_str(),
+      harmony
+    ),
+    harmony / 3
+  );
+  total.add(
+    format(_("Kingdom reputation (%d)"), reputation),
+    reputation / 4
+  );
+  if (racePopulation) {
+    total.add(
+      format(
+        _("Employment (%d of %d without a job)"),
+        joblessPopulation,
+        racePopulation
+      ),
+      30 - 30 * joblessPopulation / racePopulation
+    );
+  }
+  if (race_res.is_same_race(_7kaaRaceId, _7kaaNation->race_id)) {
+    total.add(_("Same race as the King"), 10);
+  }
+  total.limit(MINIMUM_LOYALTY, MAXIMUM_LOYALTY);
+
+  for (auto i = 0; i < _7kaaTown->linked_firm_count; i++) {
+    if (_7kaaTown->linked_firm_enable_array[i] != LINK_EE) {
+      continue;
+    }
+
+    const auto _7kaaFirm = firm_array[_7kaaTown->linked_firm_array[i]];
+    if (_7kaaFirm->firm_id != FIRM_CAMP || !_7kaaFirm->overseer_recno) {
+      continue;
+    }
+
+    const auto overseer = unit_array[_7kaaFirm->overseer_recno];
+    const auto campNation = nation_array[_7kaaFirm->nation_recno];
+
+    auto influence = overseer->skill.get_skill(SKILL_LEADING) / 3;
+    if (overseer->rank_id == RANK_KING) {
+      influence += 20;
+    }
+    if (overseer->race_id == _7kaaRaceId) {
+      influence += 8;
+    }
+    if (campNation->race_id == _7kaaRaceId) {
+      influence += 8;
+    }
+
+    const std::string firmName = _7kaaFirm->firm_name();
+    const std::string overseerName = overseer->unit_name();
+    if (_7kaaFirm->nation_recno == _7kaaTown->nation_recno) {
+      total.add(
+        format(_("%s, led by %s"), firmName.c_str(), overseerName.c_str()),
+        influence
+      );
+    } else if (overseer->race_id == _7kaaRaceId) {
+      /* Enemy Forts only lower the loyalty of their General's race. */
+      total.add(
+        format(
+          _("Enemy %s, led by %s"),
+          firmName.c_str(),
+          overseerName.c_str()
+        ),
+        -influence
+      );
+    } else {
+      continue;
+    }
+    total.limit(MINIMUM_LOYALTY, MAXIMUM_LOYALTY);
+  }
+
+  if (config_adv.town_loyalty_qol) {
+    /* Quality of life only applies to the part above 30 loyalty. */
+    constexpr auto QUALITY_OF_LIFE_THRESHOLD = 30;
+    const auto qualityOfLife = _7kaaTown->quality_of_life;
+    if (total.value() > QUALITY_OF_LIFE_THRESHOLD) {
+      total.add(
+        format(_("Quality of life (%d)"), qualityOfLife),
+        (qualityOfLife - 50) / 3
+      );
+      total.limit(QUALITY_OF_LIFE_THRESHOLD, MAXIMUM_LOYALTY);
+    } else {
+      breakdown.remarks.push_back(
+        format(
+          _("Quality of life (%d) has no effect at %d loyalty or below."),
+          qualityOfLife,
+          QUALITY_OF_LIFE_THRESHOLD
+        )
+      );
+    }
+  }
+
+  breakdown.target = total.value();
+  return breakdown;
+}
+
+Breakdown ofUnit(
+  ::Unit* _7kaaUnit
+) {
+  Breakdown breakdown;
+
+  /* Unit::update_loyalty() also holds the loyalty of Spies steady when the
+   * unit_spy_fixed_target_loyalty setting is on, but that is ignored here, as
+   * showing it would give away enemy Spies. */
+
+  if (!_7kaaUnit->nation_recno) {
+    /* Units without a Kingdom have no loyalty to change. */
+    breakdown.target = _7kaaUnit->loyalty;
+
+  } else if (_7kaaUnit->rank_id == RANK_GENERAL) {
+    const auto _7kaaNation = nation_array[_7kaaUnit->nation_recno];
+    const auto reputation = static_cast<int>(_7kaaNation->reputation);
+
+    Total total(breakdown);
+    addCommanderPower(total, _7kaaUnit);
+    if (_7kaaNation->race_id == _7kaaUnit->race_id) {
+      total.add(_("Same race as the King"), 20);
+    }
+    total.add(
+      format(_("Kingdom reputation (%d)"), reputation),
+      reputation / 4
+    );
+    if (_7kaaNation->king_unit_recno) {
+      const auto kingSkill
+        = unit_array[_7kaaNation->king_unit_recno]->skill.skill_level;
+      total.add(
+        format(_("The King's leadership (%d)"), kingSkill),
+        kingSkill / 4
+      );
+    }
+    const auto unrewarded
+      = _7kaaUnit->nation_contribution - _7kaaUnit->total_reward * 2;
+    if (unrewarded > 0) {
+      total.add(
+        _("Contribution not yet rewarded"),
+        -std::min(50, unrewarded / 2)
+      );
+    }
+    total.limit(MINIMUM_LOYALTY, MAXIMUM_LOYALTY);
+    breakdown.target = total.value();
+
+  } else if (_7kaaUnit->rank_id == RANK_SOLDIER) {
+    const auto leader = leaderInCommand(_7kaaUnit);
+    if (!leader) {
+      breakdown.fixedReason
+        = _7kaaUnit->leader_unit_recno
+        ? _("Its General is too far away to lead it, so loyalty falls towards 0.")
+        : _("Without a General leading it, loyalty falls towards 0.");
+      breakdown.target = 0;
+      return breakdown;
+    }
+
+    const auto leadership = leader->skill.get_skill(SKILL_LEADING);
+
+    Total total(breakdown);
+    total.add(_("Base loyalty"), 30);
+    /* The full values are added here, so the amounts say them already. */
+    total.add(
+      format(_("Leadership of %s"), leader->unit_name()),
+      leadership
+    );
+    total.add(
+      format(_("Own combat level (%d)"), _7kaaUnit->skill.combat_level),
+      -(_7kaaUnit->skill.combat_level / 2)
+    );
+    total.add(_("Own skill level"), -_7kaaUnit->skill.skill_level);
+    if (leader->rank_id == RANK_KING) {
+      total.add(_("Led by the King"), 20);
+    }
+    if (race_res.is_same_race(_7kaaUnit->race_id, leader->race_id)) {
+      total.add(_("Same race as the General"), 20);
+    }
+    total.limit(MINIMUM_LOYALTY, MAXIMUM_LOYALTY);
+    breakdown.target = total.value();
+
+  } else {
+    breakdown.target = _7kaaUnit->loyalty;
+  }
+
+  return breakdown;
+}
+
+
+Content campWorkerTooltip(
+  Firm* _7kaaFirm,
+  const Worker* _7kaaWorker
+) {
+  const auto breakdown = ofCampWorker(_7kaaFirm, _7kaaWorker);
+
+  Content content;
+  content.title(format(_("Loyalty: %d"), _7kaaWorker->worker_loyalty));
+  addBreakdown(content, breakdown);
+  if (breakdown.fixedReason.empty()) {
+    addMonthlyChange(content, _7kaaWorker->worker_loyalty, breakdown.target);
+  }
+  addNoFoodWarning(content, _7kaaFirm->nation_recno);
+
+  return content;
+}
+
+Content spyTooltip(
+  const Spy* _7kaaSpy
+) {
+  const auto breakdown = ofSpy(_7kaaSpy);
+
+  Content content;
+  content.title(format(_("Loyalty: %d"), _7kaaSpy->spy_loyalty));
+  addBreakdown(content, breakdown);
+
+  /* As in Spy::update_loyalty(), called from Spy::next_day(). */
+  if (breakdown.target > _7kaaSpy->spy_loyalty) {
+    content.text(_("Rises by 1 every 60 days."), Tone::Subdued);
+  } else if (breakdown.target < _7kaaSpy->spy_loyalty) {
+    content.text(_("Falls by 1 every 60 days."), Tone::Subdued);
+  } else {
+    content.text(_("Has reached its target."), Tone::Subdued);
+  }
+
+  return content;
+}
+
+Content townRaceTooltip(
+  Town* _7kaaTown,
+  const int _7kaaRaceId
+) {
+  Content content;
+  content.title(
+    format(
+      _("%s loyalty: %d"),
+      raceName(_7kaaRaceId).c_str(),
+      static_cast<int>(_7kaaTown->race_loyalty_array[_7kaaRaceId - 1])
+    )
+  );
+  addTownRace(content, _7kaaTown, _7kaaRaceId);
+
+  return content;
+}
+
+Content townWorkerTooltip(
+  const Worker* _7kaaWorker
+) {
+  const auto _7kaaTown = town_array[_7kaaWorker->town_recno];
+
+  Content content;
+  content.title(
+    format(
+      _("Loyalty: %d"),
+      static_cast<int>(
+        _7kaaTown->race_loyalty_array[_7kaaWorker->race_id - 1]
+      )
+    )
+  );
+  content.text(
+    format(
+      _("Lives in %s, so has the loyalty of its %s residents."),
+      _7kaaTown->town_name(),
+      raceName(_7kaaWorker->race_id).c_str()
+    ),
+    Tone::Subdued
+  );
+  addTownRace(content, _7kaaTown, _7kaaWorker->race_id);
+
+  return content;
+}
+
+Content unitTooltip(
+  ::Unit* _7kaaUnit
+) {
+  const auto breakdown = ofUnit(_7kaaUnit);
+
+  Content content;
+  content.title(format(_("Loyalty: %d"), _7kaaUnit->loyalty));
+  if (!_7kaaUnit->nation_recno) {
+    return content;
+  }
+  addBreakdown(content, breakdown);
+  addMonthlyChange(content, _7kaaUnit->loyalty, breakdown.target);
+
+  /* As in Unit::pay_expense(). */
+  if (nation_array[_7kaaUnit->nation_recno]->cash <= 0) {
+    content.text(
+      _("The treasury is empty, so it goes unpaid and loyalty falls by 1 every day."),
+      Tone::Negative
+    );
+  }
+  addNoFoodWarning(content, _7kaaUnit->nation_recno);
+
+  return content;
+}
+
+} // namespace Ambition::Loyalty

@@ -82,6 +82,7 @@
 #include "Ambition_polity.hh"
 #include "Ambition_population.hh"
 #include "Ambition_spy.hh"
+#include "Ambition_tooltip.hh"
 #include "Ambition_unit.hh"
 #include "Ambition_user_interface.hh"
 #include "format.hh"
@@ -2880,7 +2881,20 @@ void unlockBuffer(
     nextFlipTick = currentTick + MILLISECONDS_PER_FRAME;
 
     if (buffer.buf_locked) {
+      /* Tooltips are only on the screen for the flip, so that nothing drawing
+       * onto the front buffer between frames ever draws over or saves them. */
+      const auto tooltipDrawn
+        = buffer.is_front && UserInterface::Tooltip::drawBeforeFlip(buffer);
+
       buffer.unlock_buf();
+
+      if (tooltipDrawn) {
+        /* Drawing needs the buffer locked, but unlock_buf() would flip it
+         * again, so lock it only in name, as is done below. */
+        buffer.buf_locked = 1;
+        UserInterface::Tooltip::eraseAfterFlip(buffer);
+        buffer.buf_locked = 0;
+      }
     }
   } else {
     buffer.buf_locked = 0;

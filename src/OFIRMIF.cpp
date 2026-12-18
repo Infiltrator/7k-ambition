@@ -25,6 +25,7 @@
 #include "ambition/7kaaInterface/config.hh"
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/tooltip.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
 #include <OSTR.h>
@@ -723,6 +724,7 @@ void Firm::disp_worker_info(int dispY1, int refreshFlag)
 				 workerPtr->race_id )
 			{
 				info.disp_loyalty( x, y, x+100, workerPtr->loyalty(), workerPtr->target_loyalty(firm_recno), nation_recno, refreshFlag );
+				Ambition::Tooltip::workerLoyalty( x, y, INFO_X2-2, y+15, this, workerPtr );
 			}
 			else
 				font_san.field( x, y, _("Loyalty"), x+100, _("N/A"), INFO_X2-2, refreshFlag );		// no loyalty because it does not belong to your empire
@@ -730,7 +732,10 @@ void Firm::disp_worker_info(int dispY1, int refreshFlag)
 		else										// FirmInfo::live_in_town is 0
 		{
 			if( workerPtr->race_id )
+			{
 				info.disp_loyalty( x, y, x+100, workerPtr->loyalty(), workerPtr->target_loyalty(firm_recno), nation_recno, refreshFlag );
+				Ambition::Tooltip::workerLoyalty( x, y, INFO_X2-2, y+15, this, workerPtr );
+			}
 			else
 				font_san.field( x, y, _("Loyalty"), x+100, _("N/A"), INFO_X2-2, refreshFlag );		// no loyalty because it does not belong to your empire
 		}
@@ -799,7 +804,8 @@ void Firm::disp_overseer_info(int dispY1, int refreshFlag)
 
 	if( unitPtr->rank_id != RANK_KING )
 	{
-		info.disp_loyalty( x, y, x+100, unitPtr->loyalty, unitPtr->target_loyalty, nation_recno, refreshFlag );
+		info.disp_loyalty( x, y, x+100, unitPtr->loyalty, Ambition::Unit::calculateTargetLoyalty(unitPtr, unitPtr->target_loyalty), nation_recno, refreshFlag );
+		Ambition::Tooltip::unitLoyalty( x, y, INFO_X2-2, y+15, unitPtr );
 		y+=16;
 	}
 
