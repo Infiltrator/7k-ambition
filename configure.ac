@@ -44,7 +44,6 @@ save_CXXFLAGS="$CXXFLAGS"
 GLOBAL_CFLAGS="-include \"\$(top_builddir)/include/config.h\""
 GLOBAL_LDFLAGS=""
 AMBITION_CFLAGS="\
--fno-float-store \
 -fexcess-precision=standard \
 -fno-fast-math \
 -ffp-contract=off"
