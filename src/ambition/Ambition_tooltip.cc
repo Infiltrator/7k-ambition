@@ -562,10 +562,7 @@ bool drawBeforeFlip(
     return false;
   }
 
-  // The active game buffer can be larger than the fixed-size menu layout.
-  const auto bounds = Rectangle::fromPixel(
-    { 0, 0 }, buffer.buf_width(), buffer.buf_height()
-  ).inner(SCREEN_MARGIN);
+  const auto bounds = bufferBounds(buffer).inner(SCREEN_MARGIN);
   const auto layout = layOut(attached->content, bounds);
   const auto box = position(layout.size, bounds);
 
