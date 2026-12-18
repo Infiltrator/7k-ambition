@@ -193,6 +193,10 @@ void drawReportCaravanCloneButton(
 ) {
   reportCloneButton.enable_flag = 0;
 
+  if (caravanBrowser.none_record) {
+    return;
+  }
+
   const auto polity = Polity::getBy7kaaRecordNumber(nation_array.player_recno);
   if (polity->idleCaravans().empty() && !polity->canHireCaravan()) {
     return;
