@@ -43,11 +43,17 @@ save_CXXFLAGS="$CXXFLAGS"
 
 GLOBAL_CFLAGS="-include \"\$(top_builddir)/include/config.h\""
 GLOBAL_LDFLAGS=""
-AMBITION_CFLAGS="-mfpmath=sse \
+AMBITION_CFLAGS="\
 -fno-float-store \
 -fexcess-precision=standard \
 -fno-fast-math \
 -ffp-contract=off"
+
+AS_CASE(
+  [$host_cpu],
+  [i?86|x86_64],
+  [AMBITION_CFLAGS="$AMBITION_CFLAGS -mfpmath=sse"]
+)
 
 CXXFLAGS="$CXXFLAGS -fsigned-char"
 AC_MSG_CHECKING(whether char is signed)
