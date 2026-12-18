@@ -79,6 +79,7 @@ const std::vector <std::string> localeCodes = {
   "pl",
   "pt_BR",
   "ru",
+  "zh_TW",
 };
 
 std::vector<int> _7kaaConfigErrorLineNumbers;
@@ -506,6 +507,7 @@ std::string localeDescription(
     { "pl", { "Polski", _("Polish") } },
     { "pt_BR", { "Português (Brasil)", _("Portuguese (Brazil)") } },
     { "ru", { "Русский [Pycckuû]", _("Russian") } },
+    { "zh_TW", { "繁體中文 [Fanti Zhongwen]", _("Chinese (Traditional)") } },
   };
 
   if (!localeNames.contains(localeCode)) {

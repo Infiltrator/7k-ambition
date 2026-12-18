@@ -23,6 +23,7 @@ speaking, considered to be the player's experience.
   life comes from: the goods its people want each month, what each linked
   Market supplies, the kinds of goods missing, and its effect on loyalty and
   population growth.
+- Added a Traditional Chinese translation.
 
 ### Changed
 
