@@ -26,6 +26,7 @@
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
 #include "ambition/7kaaInterface/population.hh"
+#include "ambition/7kaaInterface/tooltip.hh"
 
 #include <OINFO.h>
 #include "OVGABUF.h"
@@ -880,6 +881,8 @@ static void put_race_rec(int recNo, int x, int y, int refreshFlag)
 	{
 		curLoyalty    = (int) townPtr->race_loyalty_array[raceId-1];
 		targetLoyalty = (int) townPtr->race_target_loyalty_array[raceId-1];
+
+		Ambition::Tooltip::townLoyalty( x+110, y+1, x2, y+23, townPtr, raceId );
 	}
 	else
 	{

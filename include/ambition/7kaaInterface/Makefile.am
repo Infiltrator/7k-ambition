@@ -12,5 +12,6 @@ noinst_HEADERS = \
   score.hh \
   serialisation.hh \
   spy.hh \
+  tooltip.hh \
   unit.hh \
   # end

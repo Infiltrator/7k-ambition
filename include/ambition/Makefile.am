@@ -8,6 +8,7 @@ noinst_HEADERS = \
 	Ambition_entity.hh \
 	Ambition_inn.hh \
 	Ambition_input.hh \
+	Ambition_loyalty.hh \
 	Ambition_minimap.hh \
 	Ambition_news.hh \
 	Ambition_polity.hh \
@@ -17,6 +18,7 @@ noinst_HEADERS = \
 	Ambition_serialisation.hh \
 	Ambition_spy.hh \
 	Ambition_time.hh \
+	Ambition_tooltip.hh \
 	Ambition_trade.hh \
 	Ambition_unit.hh \
 	Ambition_version.hh \

@@ -21,6 +21,18 @@ std::vector<VersionUpdates> getVersionDetails(
   {
     .identifier = IDENTIFIER_PREVIEW,
     .sections = {
+      {
+        .heading = HEADING_ADDED,
+        .items = {
+          _("Resting the mouse on a loyalty value now shows a tooltip explaining it: each thing raising or lowering the target loyalty, how quickly loyalty will move towards it, and warnings such as an empty treasury or no food.  This works for units, Generals in Forts and Seats of Power, Soldiers and workers in buildings, units on Ships, Spies, and each race in a Town.  Tooltips do not pause the game, work in multiplayer, and are turned off along with Help in the options."),
+        },
+      },
+      {
+        .heading = HEADING_CHANGED,
+        .items = {
+          _("Instantly show loyalty target changes for the Generals of Forts and Seats of Power and for units on Ships, the same as for other units."),
+        },
+      },
     },
   },
   {

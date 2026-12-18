@@ -45,6 +45,7 @@
 
 #include "Ambition_coordinates.hh"
 #include "Ambition_input.hh"
+#include "Ambition_tooltip.hh"
 #include "Ambition_vga.hh"
 
 
@@ -1232,6 +1233,8 @@ void resetState(
   buildingMenu = BuildingMenu::_7kaa;
   reportType = -1;
   selected7kaaFirmOrTownRecordNumber = 0;
+
+  Tooltip::reset();
 }
 
 int scrollbarPosition(

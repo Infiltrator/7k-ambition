@@ -9,6 +9,7 @@ libambition_a_SOURCES = \
 	Ambition_entity.cc \
 	Ambition_inn.cc \
 	Ambition_input.cc \
+	Ambition_loyalty.cc \
 	Ambition_minimap.cc \
 	Ambition_news.cc \
 	Ambition_population.cc \
@@ -18,6 +19,7 @@ libambition_a_SOURCES = \
 	Ambition_serialisation.cc \
 	Ambition_spy.cc \
 	Ambition_time.cc \
+	Ambition_tooltip.cc \
 	Ambition_trade.cc \
 	Ambition_unit.cc \
 	Ambition_user_interface.cc \

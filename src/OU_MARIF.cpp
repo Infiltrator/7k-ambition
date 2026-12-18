@@ -22,6 +22,8 @@
 //Description: UnitMarine - functions for displaying info.
 
 #include "ambition/7kaaInterface/control.hh"
+#include "ambition/7kaaInterface/tooltip.hh"
+#include "ambition/7kaaInterface/unit.hh"
 
 #include <OVGA.h>
 #include <vga_util.h>
@@ -507,7 +509,10 @@ void UnitMarine::disp_unit_info(int dispY1, int refreshFlag)
 		Unit* unitPtr = unit_array[ unit_recno_array[selected_unit_id-1] ];
 
 		if( unitPtr->race_id && unitPtr->rank_id != RANK_KING )
-			info.disp_loyalty( x, y, x1, unitPtr->loyalty, unitPtr->target_loyalty, nation_recno, refreshFlag);
+		{
+			info.disp_loyalty( x, y, x1, unitPtr->loyalty, Ambition::Unit::calculateTargetLoyalty(unitPtr, unitPtr->target_loyalty), nation_recno, refreshFlag);
+			Ambition::Tooltip::unitLoyalty( x, y, INFO_X2-2, y+15, unitPtr );
+		}
 		else
 			font_san.field( x, y, _("Loyalty"), x1, _("N/A"), INFO_X2-2, refreshFlag );	// no loyalty because it does not belong to your empire
 
