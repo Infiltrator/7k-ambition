@@ -38,6 +38,7 @@
 #include <OGAMHALL.h>
 #include <OMUSIC.h>
 #include <OGAME.h>
+#include <LocalizedUI.h>
 #include "gettext.h"
 #include <ConfigAdv.h>
 
@@ -146,6 +147,7 @@ void Game::main_menu()
 				resFile = image_interface.get_file("SWRD-1C", resSize);
 				darkBitmap = mem_add(resSize);
 				resFile->file_read(darkBitmap, resSize);
+				localize_main_menu_swords(menuBitmap, brightBitmap, darkBitmap);
 			}
 			
 			for( i = 0; i < MAIN_OPTION_COUNT; ++i )
@@ -527,6 +529,11 @@ void Game::single_player_menu()
 #endif
 				darkBitmap = mem_add(resSize);
 				resFile->file_read(darkBitmap, resSize);
+#ifndef DISABLE_SINGLE_PLAYER_NEW_GAME
+				localize_single_player_swords(menuBitmap, brightBitmap, darkBitmap, 0);
+#else
+				localize_single_player_swords(menuBitmap, brightBitmap, darkBitmap, 1);
+#endif
 			}
 
 			for( i = 0; i < SINGLE_PLAYER_OPTION_COUNT; ++i )

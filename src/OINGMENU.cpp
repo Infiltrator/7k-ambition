@@ -41,6 +41,7 @@
 #include <OINGMENU.h>
 #include <OFONT.h>
 #include <OMUSIC.h>
+#include <LocalizedUI.h>
 #include "gettext.h"
 
 
@@ -154,6 +155,8 @@ void InGameMenu::disp(int needRepaint)
       else
          image_interface.put_front( GAME_MENU_X1, GAME_MENU_Y1, "GAMEMENU" );
 
+      localize_ingame_menu( Vga::active_buf, GAME_MENU_X1, GAME_MENU_Y1 );
+
 
       for( int b = 0; b < GAME_OPTION_COUNT; ++b)
       {
@@ -172,7 +175,7 @@ void InGameMenu::disp(int needRepaint)
       str += ": ";
       str += info.random_seed;
       str += " ";
-      str += land_mass_msg[config.land_mass-1];
+      str += _(land_mass_msg[config.land_mass-1]);
       font_bible.center_put( MAP_ID_X1, MAP_ID_Y1, MAP_ID_X2, MAP_ID_Y2, str);
 
       refresh_flag = 0;

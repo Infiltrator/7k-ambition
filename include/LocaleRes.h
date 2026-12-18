@@ -44,6 +44,7 @@ public:
 	char lang[LocaleRec::LANG_LEN+1];
 	char fontset[LocaleRec::FONTSET_LEN+1];
 	char codeset[LocaleRec::CODESET_LEN+1];
+	char utf8_flag;
 #ifdef ENABLE_NLS
 	iconv_t cd;
 	iconv_t cd_latin;

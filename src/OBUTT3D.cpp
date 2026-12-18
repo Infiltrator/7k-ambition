@@ -29,6 +29,7 @@
 #include <OMOUSE.h>
 #include <OIMGRES.h>
 #include <OBUTT3D.h>
+#include <LocalizedUI.h>
 
 //---------- define static vars ----------//
 
@@ -239,6 +240,8 @@ void Button3D::paint(int defIsPushed)
 			Vga::active_buf->put_bitmap_trans_decompress( x1, y1, button_down_ptr );
 		else
 			Vga::active_buf->put_bitmap_trans_decompress( x1, y1, button_up_ptr );
+
+		localize_button3d( Vga::active_buf, x1, y1, x2, y2, help_code, pushed_flag );
 	}
 
 	//--------------------------------------//

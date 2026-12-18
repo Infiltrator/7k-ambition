@@ -68,17 +68,66 @@ struct FontInfo	// info for each character
 };
 #pragma pack()
 
+//--------------------------------------------------------//
+// A Unicode font resource file can have glyphs for any
+// Unicode characters, such as Chinese characters. It is
+// composed of four parts :
+//
+// one UnicodeFontHeader;
+// one uint32_t code point for each character, ascending;
+// one FontInfo for each character, in the same order;
+// Bitmap data.
+//
+// It starts with UNICODE_FONT_MAGIC. A FontHeader cannot
+// start with these bytes, as they would make a max_width
+// of over 18000 pixels.
+//--------------------------------------------------------//
+
+#define UNICODE_FONT_MAGIC   "UFNT"
+#define UNICODE_FONT_VERSION 1
+
+//-------- Define struct UnicodeFontHeader -------//
+
+#pragma pack(1)
+struct UnicodeFontHeader
+{
+	char     magic[4];         // UNICODE_FONT_MAGIC
+	uint16_t version;          // UNICODE_FONT_VERSION
+	uint16_t max_width;
+	uint16_t max_height;
+	uint16_t std_height;
+	uint32_t glyph_count;      // no. of characters in the font
+};
+#pragma pack()
+
 //--------- Define macro constant ------------//
 
 #define HYPER_FIELD_COLOR 	V_LIGHT_BLUE
 #define ASCII_ZERO 0x30
+
+//--------- Define line break classes ---------//
+//
+// Chinese and Japanese text has no spaces between words.
+// A line can break before or after an ideographic
+// character, but not before closing punctuation or after
+// opening punctuation. This is a simplified form of the
+// Unicode line breaking algorithm (UAX #14).
+//
+enum
+{
+	LINE_BREAK_OTHER = 0,     // e.g. Latin letters: break at spaces only
+	LINE_BREAK_IDEOGRAPHIC,   // e.g. Chinese characters
+	LINE_BREAK_OPEN,          // opening punctuation: no break after
+	LINE_BREAK_CLOSE,         // closing punctuation: no break before
+	LINE_BREAK_CLOSE_WIDE,    // CJK closing punctuation: no break before, break after
+};
 
 //--------- German character table -------//
 
 //#ifdef GERMAN
 //#define GERMAN_CHAR_COUNT  	7
 
-//	their DOS ascii characters:			 ü    ä    ß    ö    Ä    Ü    Ö
+//	their DOS ascii characters:			 Ã¼    Ã¤    ÃŸ    Ã¶    Ã„    Ãœ    Ã–
 //static short german_ascii_array[]  = { 252, 228, 223, 246, 196, 220, 214 };
 //static short german_bmp_id_array[] = { 121, 100,  95, 116, 128, 151, 145 };
 //#endif
@@ -89,6 +138,158 @@ short      Font::hyper_field_count;
 HyperField Font::hyper_field_array[MAX_HYPER_FIELD];
 
 static int text_line_count;     // used by text_width() & text_height() only
+
+
+//--------- Begin of static function read_char ---------//
+//
+// Read one character of text.
+//
+// <const char*> textPtr  = the character to read
+// <int>         maxLen   = the no. of bytes that can be read (at least 1),
+//                          the character also ends at a NUL byte
+// <char>        utf8Flag = whether the text is UTF-8
+// <uint32_t*>   textChar = for returning the character: the byte itself,
+//                          or its Unicode code point if utf8Flag is set
+//
+// In UTF-8 text, a byte that does not begin a valid and complete UTF-8
+// sequence is read as one ISO-8859-1 character, so that such text, like
+// the text typed in an input field, is still displayed.
+//
+// Return : <int> the no. of bytes read
+//
+static int read_char(const char* textPtr, int maxLen, char utf8Flag, uint32_t* textChar)
+{
+	const unsigned char* p = (const unsigned char*) textPtr;
+	uint32_t code = p[0];
+	uint32_t minCode;
+	int      charLen;
+
+	*textChar = code;
+
+	if( !utf8Flag || code < 0x80 )
+		return 1;
+
+	if( code >= 0xC2 && code <= 0xDF )
+	{
+		charLen = 2;
+		code   &= 0x1F;
+		minCode = 0x80;
+	}
+	else if( code >= 0xE0 && code <= 0xEF )
+	{
+		charLen = 3;
+		code   &= 0x0F;
+		minCode = 0x800;
+	}
+	else if( code >= 0xF0 && code <= 0xF4 )
+	{
+		charLen = 4;
+		code   &= 0x07;
+		minCode = 0x10000;
+	}
+	else
+		return 1;
+
+	if( charLen > maxLen )
+		return 1;
+
+	for( int i=1 ; i<charLen ; i++ )
+	{
+		if( (p[i] & 0xC0) != 0x80 )      // also stops at a NUL byte
+			return 1;
+
+		code = (code << 6) | (p[i] & 0x3F);
+	}
+
+	if( code < minCode || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF) )
+		return 1;      // overlong form, beyond Unicode, or a surrogate
+
+	*textChar = code;
+	return charLen;
+}
+//----------- End of static function read_char ---------//
+
+
+//--------- Begin of static function line_break_class ---------//
+//
+// <uint32_t> textChar = the Unicode code point of the character
+//
+// Return : <int> the LINE_BREAK_* class of the character
+//
+static int line_break_class(uint32_t textChar)
+{
+	switch( textChar )
+	{
+		case '(': case '[': case '{':
+		case 0x2018: case 0x201C:      // left quotation marks
+		case 0x3008: case 0x300A: case 0x300C: case 0x300E: case 0x3010:   // CJK left brackets
+		case 0x3014: case 0x3016: case 0x3018: case 0x301A: case 0x301D:
+		case 0xFF08: case 0xFF3B: case 0xFF5B: case 0xFF5F: case 0xFF62:   // fullwidth left brackets
+			return LINE_BREAK_OPEN;
+
+		case ')': case ']': case '}': case ',': case '.':
+		case ':': case ';': case '!': case '?': case '%':
+		case 0x2019: case 0x201D:      // right quotation marks
+		case 0x2025: case 0x2026: case 0x2027:     // two and three dot leaders, hyphenation point
+			return LINE_BREAK_CLOSE;
+
+		case 0x3001: case 0x3002: case 0x3005:     // ideographic comma, full stop, iteration mark
+		case 0x3009: case 0x300B: case 0x300D: case 0x300F: case 0x3011:   // CJK right brackets
+		case 0x3015: case 0x3017: case 0x3019: case 0x301B: case 0x301E: case 0x301F:
+		case 0x303B:
+		case 0x3041: case 0x3043: case 0x3045: case 0x3047: case 0x3049:   // small hiragana
+		case 0x3063: case 0x3083: case 0x3085: case 0x3087: case 0x308E: case 0x3095: case 0x3096:
+		case 0x309B: case 0x309C: case 0x309D: case 0x309E:                // sound marks, iteration marks
+		case 0x30A1: case 0x30A3: case 0x30A5: case 0x30A7: case 0x30A9:   // small katakana
+		case 0x30C3: case 0x30E3: case 0x30E5: case 0x30E7: case 0x30EE: case 0x30F5: case 0x30F6:
+		case 0x30FB: case 0x30FC: case 0x30FD: case 0x30FE:                // middle dot, prolonged sound mark
+		case 0xFF01: case 0xFF05: case 0xFF09: case 0xFF0C: case 0xFF0E:   // fullwidth ! % ) , .
+		case 0xFF1A: case 0xFF1B: case 0xFF1F: case 0xFF3D: case 0xFF5D:   // fullwidth : ; ? ] }
+		case 0xFF60: case 0xFF61: case 0xFF63: case 0xFF64: case 0xFF65:   // halfwidth CJK punctuation
+		case 0xFF70: case 0xFF9E: case 0xFF9F:
+			return LINE_BREAK_CLOSE_WIDE;
+	}
+
+	if( (textChar >= 0x31F0 && textChar <= 0x31FF) ||     // small katakana extension
+		 (textChar >= 0xFF67 && textChar <= 0xFF6F) )       // halfwidth small katakana
+	{
+		return LINE_BREAK_CLOSE_WIDE;
+	}
+
+	if( (textChar >= 0x2E80 && textChar <= 0x2FFF) ||     // CJK and Kangxi radicals
+		 (textChar >= 0x3000 && textChar <= 0x4DBF) ||     // CJK symbols, kana, bopomofo, CJK extension A
+		 (textChar >= 0x4E00 && textChar <= 0x9FFF) ||     // CJK unified ideographs
+		 (textChar >= 0xF900 && textChar <= 0xFAFF) ||     // CJK compatibility ideographs
+		 (textChar >= 0xFF00 && textChar <= 0xFFEF) ||     // fullwidth and halfwidth forms
+		 (textChar >= 0x20000 && textChar <= 0x3FFFD) )    // CJK extension B and later
+	{
+		return LINE_BREAK_IDEOGRAPHIC;
+	}
+
+	return LINE_BREAK_OTHER;
+}
+//----------- End of static function line_break_class ---------//
+
+
+//--------- Begin of static function can_break_between ---------//
+//
+// <int> classBefore, classAfter = the line break classes of two
+//                                 characters next to each other
+//
+// Return : <int> 1 - a line can break between them; 0 - it cannot
+//
+static int can_break_between(int classBefore, int classAfter)
+{
+	if( classAfter == LINE_BREAK_CLOSE || classAfter == LINE_BREAK_CLOSE_WIDE ||
+		 classBefore == LINE_BREAK_OPEN )
+	{
+		return 0;
+	}
+
+	return classBefore == LINE_BREAK_IDEOGRAPHIC || classAfter == LINE_BREAK_IDEOGRAPHIC ||
+		classBefore == LINE_BREAK_CLOSE_WIDE;
+}
+//----------- End of static function can_break_between ---------//
 
 //----------- Begin of function Font Constructor -------//
 
@@ -108,11 +309,50 @@ Font::Font(char* fontName)
 	last_char = 0;
 	font_info_array = NULL;
 	font_bitmap_buf = NULL;
+	ext_glyph_count = 0;
+	ext_code_array = NULL;
+	ext_info_array = NULL;
+	utf8_flag = 0;
 
 	if( fontName )
 		init(fontName);
 }
 //------------- End of function Font Constructor -------//
+
+
+//--------- Begin of function Font::get_glyph ---------//
+//
+// <uint32_t> textChar = the character: a byte of the text, or a
+//                       Unicode code point if utf8_flag is set
+//
+// Return : <FontInfo*> the info of the character's glyph,
+//                      NULL if the font has no glyph for it
+//
+inline FontInfo* Font::get_glyph(uint32_t textChar)
+{
+	if( textChar >= first_char && textChar <= last_char )
+		return font_info_array + (textChar - first_char);
+
+	if( ext_glyph_count > 0 && textChar > last_char )
+	{
+		int low = 0, high = ext_glyph_count-1;
+
+		while( low <= high )
+		{
+			int mid = (low+high)/2;
+
+			if( ext_code_array[mid] < textChar )
+				low = mid+1;
+			else if( ext_code_array[mid] > textChar )
+				high = mid-1;
+			else
+				return ext_info_array + mid;
+		}
+	}
+
+	return NULL;
+}
+//----------- End of function Font::get_glyph ---------//
 
 
 //----------- Begin of function Font Destructor -------//
@@ -164,34 +404,109 @@ void Font::init(const char* fontName, int interCharSpace, int italicShift)
 
 	fontFile.file_read( &fontHeader, sizeof(FontHeader) );
 
-	max_font_width  = fontHeader.max_width;
-	max_font_height = fontHeader.max_height;
-	std_font_height = fontHeader.std_height;
+	int glyphCount;
+	int headerSize;
 
-	font_height		 = std_font_height;		// its default is std_font_height, but can be set to max_font_height 
+	if( !memcmp(&fontHeader, UNICODE_FONT_MAGIC, 4) )
+	{
+		//------ Unicode font: read in the code point list ------//
 
-	first_char  	 = fontHeader.first_char;
-	last_char		 = fontHeader.last_char;
+		UnicodeFontHeader unicodeHeader;
+
+		fontFile.file_seek(0);
+		fontFile.file_read( &unicodeHeader, sizeof(UnicodeFontHeader) );
+
+		if( unicodeHeader.version != UNICODE_FONT_VERSION || unicodeHeader.glyph_count < 1 )
+			err.run( "Unsupported font file %s", (char*) str );
+
+		max_font_width  = unicodeHeader.max_width;
+		max_font_height = unicodeHeader.max_height;
+		std_font_height = unicodeHeader.std_height;
+
+		glyphCount = unicodeHeader.glyph_count;
+
+		uint32_t* codeArray = (uint32_t*) mem_add( sizeof(uint32_t) * glyphCount );
+
+		fontFile.file_read( codeArray, sizeof(uint32_t) * glyphCount );
+
+		for( int i=1 ; i<glyphCount ; i++ )
+		{
+			if( codeArray[i] <= codeArray[i-1] )
+				err.run( "Unsorted font file %s", (char*) str );
+		}
+
+		//--- the first run of consecutive code points is indexed directly, the rest are searched ---//
+
+		int directCount = 0;
+
+		if( codeArray[0] <= 0xFFFF )
+		{
+			directCount = 1;
+
+			while( directCount < glyphCount && codeArray[directCount] <= 0xFFFF &&
+				codeArray[directCount] == codeArray[0]+directCount )
+			{
+				directCount++;
+			}
+
+			first_char = codeArray[0];
+			last_char  = codeArray[directCount-1];
+		}
+		else
+		{
+			first_char = 1;		// no directly indexed characters
+			last_char  = 0;
+		}
+
+		ext_glyph_count = glyphCount - directCount;
+
+		if( ext_glyph_count > 0 )
+		{
+			ext_code_array = (uint32_t*) mem_add( sizeof(uint32_t) * ext_glyph_count );
+			memcpy( ext_code_array, codeArray+directCount, sizeof(uint32_t) * ext_glyph_count );
+		}
+
+		mem_del( codeArray );
+
+		headerSize = sizeof(UnicodeFontHeader) + sizeof(uint32_t) * glyphCount;
+	}
+	else
+	{
+		max_font_width  = fontHeader.max_width;
+		max_font_height = fontHeader.max_height;
+		std_font_height = fontHeader.std_height;
+
+		first_char  	 = fontHeader.first_char;
+		last_char		 = fontHeader.last_char;
+
+		glyphCount = last_char-first_char+1;
+		headerSize = sizeof(FontHeader);
+	}
+
+	font_height		 = std_font_height;		// its default is std_font_height, but can be set to max_font_height
 
 	//----------- read in font info ------------//
 
-	int infoArraySize = sizeof(FontInfo) * (last_char-first_char+1);
+	int infoArraySize = sizeof(FontInfo) * glyphCount;
 
 	font_info_array = (FontInfo*) mem_add( infoArraySize );
 
 	fontFile.file_read( font_info_array, infoArraySize );
 
+	if( ext_glyph_count > 0 )
+		ext_info_array = font_info_array + (glyphCount - ext_glyph_count);
+
 	//------- process italic shift --------//
 
 	if( italicShift )
 	{
-		for( int i=0 ; i<last_char-first_char+1 ; i++ )
+		for( int i=0 ; i<glyphCount ; i++ )
 			font_info_array[i].width -= italicShift;
 	}
 
 	//---------- read in bitmap data ----------//
 
-	int bitmapBufSize = fontFile.file_size() - sizeof(FontHeader) - infoArraySize;
+	int bitmapBufSize = fontFile.file_size() - headerSize - infoArraySize;
 
 	font_bitmap_buf = mem_add( bitmapBufSize);
 
@@ -204,7 +519,9 @@ void Font::init(const char* fontName, int interCharSpace, int italicShift)
 	//
 	//----------------------------------------------//
 
-	space_width = font_info_array['t'-first_char].width;
+	FontInfo* spaceInfo = get_glyph('t');
+
+	space_width = spaceInfo ? spaceInfo->width : max_font_width/2;
 
 	//----------------------------------------------//
 
@@ -212,6 +529,7 @@ void Font::init(const char* fontName, int interCharSpace, int italicShift)
 
 #ifdef ENABLE_NLS
 	cd = locale_res.cd;
+	utf8_flag = locale_res.utf8_flag;
 #endif
 
 	init_flag = 1;
@@ -234,6 +552,16 @@ void Font::deinit()
 		mem_del( font_bitmap_buf );
 		font_bitmap_buf = NULL;
 	}
+
+	if( ext_code_array )
+	{
+		mem_del( ext_code_array );
+		ext_code_array = NULL;
+	}
+
+	ext_info_array = NULL;
+	ext_glyph_count = 0;
+	utf8_flag = 0;
 
 	init_flag = 0;
 }
@@ -266,7 +594,7 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 
 	//-------- process translation ---------//
 
-	short textChar;
+	uint32_t textChar;
 
 	//-------------------------------------//
 
@@ -285,10 +613,11 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 	//-------------------------------------//
 
 	FontInfo* fontInfo;
+	const char* textEnd = textPtr + textPtrLen;
 
-	for( int lenCount=1 ; *textPtr && lenCount<=textPtrLen ; textPtr++, lenCount++ )
+	while( textPtr < textEnd )
 	{
-		textChar = *((unsigned char*)textPtr);         // textChar is <unsiged char>
+		int charLen = read_char(textPtr, textEnd - textPtr, utf8_flag, &textChar);
 
 //#ifdef GERMAN
 //		textChar = translate_german_char(textChar);
@@ -310,14 +639,14 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 		//####### patch begin Gilbert 28/2 ########//
 		// --------- control word: @COL# (nation color) -----------//
 
-		else if( textChar == '@' && !strncmp(textPtr, "@COL", 4) ) 	// display nation color bar in text
+		else if( textChar == '@' && textEnd - textPtr >= 5 && !strncmp(textPtr, "@COL", 4) ) 	// display nation color bar in text
 		{
 			if( x2 >= 0 && x+NATION_COLOR_BAR_WIDTH-1 > x2 )      // exceed right border x2
 				break;
 
 			// get nation color and skip over the word
 			textChar = (unsigned char)textPtr[4];
-			textPtr += 4;
+			charLen = 5;
 
 			char colorCode = game.color_remap_array[textChar-ASCII_ZERO].main_color;
 
@@ -330,10 +659,8 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 
 		//------------- normal character ----------------//
 
-		else if( textChar >= first_char && textChar <= last_char )
+		else if( (fontInfo = get_glyph(textChar)) != NULL )
 		{
-			fontInfo = font_info_array+textChar-first_char;
-
 			if( x+fontInfo->width > x2 )
 				break;
 
@@ -380,6 +707,7 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 			vga_util.blt_buf( x, y, x+inter_char_space-1, y+max_font_height-1, 0 );
 	
 		x+=inter_char_space;
+		textPtr += charLen;
 	}
 
 	//------ clear remaining area -------//
@@ -418,12 +746,12 @@ int Font::put(int x,int y,const char* textPtr, char clearBack, int x2 )
 // <int>  x, y      = the position of the character
 // <char> textChar  = the character
 //
-void Font::put_char(int x, int y, unsigned short textChar)
+void Font::put_char(int x, int y, uint32_t textChar)
 {
-	if( textChar >= first_char && textChar <= last_char )
-	{
-		FontInfo* fontInfo = font_info_array+textChar-first_char;
+	FontInfo* fontInfo = get_glyph(textChar);
 
+	if( fontInfo )
+	{
 		IMGbltTrans( Vga::active_buf->buf_ptr(), Vga::active_buf->buf_pitch(),
 			x, y + fontInfo->offset_y, font_bitmap_buf + fontInfo->bitmap_offset );
 	}
@@ -463,8 +791,12 @@ void Font::right_put(int x, int y, char* textPtr)
 //
 int Font::text_width(const char* textPtr, int textPtrLen, int maxDispWidth)
 {
-	int   charWidth, x=0, lenCount, maxLen=0, wordWidth=0;
-	short textChar;
+	int       charWidth, x=0, maxLen=0, wordWidth=0;
+	int       prevBreakClass = LINE_BREAK_OTHER;
+	int       hasPrevChar = 0;
+	uint32_t  textChar;
+	uint32_t  lastChar = 0;
+	FontInfo* fontInfo;
 
 	if( !init_flag )
 		return x;
@@ -481,9 +813,11 @@ int Font::text_width(const char* textPtr, int textPtrLen, int maxDispWidth)
 
 	//-------------------------------------//
 
-	for( lenCount=1 ; *textPtr && lenCount<=textPtrLen ; textPtr++, lenCount++, x+=inter_char_space )
+	const char* textEnd = textPtr + textPtrLen;
+
+	while( *textPtr && textPtr < textEnd )
 	{
-		textChar = *((unsigned char*)textPtr);
+		int charLen = read_char(textPtr, textEnd - textPtr, utf8_flag, &textChar);
 
 //#ifdef GERMAN
 //		textChar = translate_german_char(textChar);
@@ -507,19 +841,26 @@ int Font::text_width(const char* textPtr, int textPtrLen, int maxDispWidth)
 
 			x=0;
 			wordWidth=0;
+			prevBreakClass = LINE_BREAK_OTHER;
+			hasPrevChar = 0;
 			text_line_count++;
+			lastChar = textChar;
+			textPtr += charLen;
+			x += inter_char_space;
 			continue;              // next character
 		}
 
 		// --------- control word: @COL# (nation color) -----------//
 
-		else if( textChar == '@' && !strncmp(textPtr, "@COL", 4) ) 	// display nation color bar in text
+		else if( textChar == '@' && textEnd - textPtr >= 5 && !strncmp(textPtr, "@COL", 4) ) 	// display nation color bar in text
 		{
 			// skip over the word
-			textPtr += 4;
+			charLen = 5;
 
 			x += NATION_COLOR_BAR_WIDTH;
 			wordWidth = 0;
+			prevBreakClass = LINE_BREAK_OTHER;
+			hasPrevChar = 0;
 		}
 
 		//--- add the width of the character to the total line width ---//
@@ -528,19 +869,28 @@ int Font::text_width(const char* textPtr, int textPtrLen, int maxDispWidth)
 		{
 			x += space_width;
 			wordWidth = 0;
+			prevBreakClass = LINE_BREAK_OTHER;
+			hasPrevChar = 0;
 		}
 
-		else if( textChar >= first_char && textChar <= last_char )
+		else
 		{
-			charWidth = font_info_array[textChar-first_char].width;
+			if( utf8_flag )
+			{
+				int curBreakClass = line_break_class(textChar);
+
+				if( hasPrevChar && can_break_between(prevBreakClass, curBreakClass) )
+					wordWidth = 0;
+
+				prevBreakClass = curBreakClass;
+				hasPrevChar = 1;
+			}
+
+			fontInfo = get_glyph(textChar);
+			charWidth = fontInfo ? fontInfo->width : space_width;
 
 			x         += charWidth;
 			wordWidth += charWidth;
-		}
-		else
-		{
-			x         += space_width;
-			wordWidth += space_width;
 		}
 
 		if( maxDispWidth && wordWidth > maxDispWidth )
@@ -548,6 +898,10 @@ int Font::text_width(const char* textPtr, int textPtrLen, int maxDispWidth)
 			x         -= wordWidth - maxDispWidth;
 			wordWidth  = maxDispWidth;
 		}
+
+		lastChar = textChar;
+		textPtr += charLen;
+		x += inter_char_space;
 	}
 
 	//-------------------------------------------//
@@ -555,7 +909,7 @@ int Font::text_width(const char* textPtr, int textPtrLen, int maxDispWidth)
 	if( maxDispWidth && x > maxDispWidth )
 		text_line_count++;
 
-	if( textPtr[-1] == '\n' )       // if last character is line feed, don't count double
+	if( lastChar == '\n' )       // if last character is line feed, don't count double
 		text_line_count--;
 
 	return MAX(maxLen,x);
@@ -639,11 +993,13 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 
 	//--------- define vars ---------------//
 
-	int   x,y,wordX;
-	int   newWord;
-	int   newLine;
-	int   charWidth;
-	short textChar;
+	int      x,y,wordX;
+	int      newWord;
+	int      newLine;
+	int      charWidth;
+	int      prevBreakClass = LINE_BREAK_OTHER;
+	int      hasPrevChar = 0;
+	uint32_t textChar;
 	const char *wordPtr;
 	const char *linePtr;
 
@@ -686,13 +1042,15 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 
 	while( !eot_flag )
 	{
-		textChar = *((unsigned char*)textPtr); // textChar is <unsiged char>
+		const char *charPtr = textPtr;
+
+		if( *textPtr ) // don't go past end
+			textPtr += read_char(textPtr, 4, utf8_flag, &textChar);
+		else
+			textChar = 0;
 //#ifdef GERMAN
 //		textChar = translate_german_char(textChar);
 //#endif
-
-		if( textChar ) // don't go past end
-			textPtr++;
 
 		//---------- control char: '_' -------------//
 
@@ -729,10 +1087,21 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 
 		// --------- control word: @COL# (nation color) -----------//
 
-		else if( textChar == '@' && !strncmp(textPtr, "COL", 3) ) 	// display nation color bar in text
+		else if( textChar == '@' && !strncmp(textPtr, "COL", 3) && textPtr[3] ) 	// display nation color bar in text
 		{
 			// skip over the word
 			textPtr += 4;
+
+			if( utf8_flag )
+			{
+				if( hasPrevChar && can_break_between(prevBreakClass, LINE_BREAK_OTHER) )
+				{
+					wordPtr = charPtr;
+					wordX = 0;
+				}
+				prevBreakClass = LINE_BREAK_OTHER;
+				hasPrevChar = 1;
+			}
 
 			if( x2 >= 0 && x+NATION_COLOR_BAR_WIDTH-1 > x2 )      // exceed right border x2
 				newLine = 1;
@@ -747,6 +1116,8 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 				newLine = 1;
 			charWidth = space_width;
 			newWord = 1;
+			prevBreakClass = LINE_BREAK_OTHER;
+			hasPrevChar = 0;
 		}
 
 		//--------------- new line character ------------------//
@@ -755,6 +1126,8 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 		{
 			newLine = 1;
 			newWord = 1;
+			prevBreakClass = LINE_BREAK_OTHER;
+			hasPrevChar = 0;
 		}
 
 		//--------------- end of text character ------------------//
@@ -764,27 +1137,43 @@ void Font::put_paragraph(int x1, int y1, int x2, int y2, const char *textPtr,
 			newLine = 1;
 			newWord = 1;
 			eot_flag = 1;
+			prevBreakClass = LINE_BREAK_OTHER;
+			hasPrevChar = 0;
 		}
 
 		//----------- display char ------------//
 
-		else if( textChar >= first_char && textChar <= last_char )
+		else if( (fontInfo = get_glyph(textChar)) != NULL || (utf8_flag && textChar > 0xFF) )
 		{
-			fontInfo = font_info_array+textChar-first_char;
+			if( utf8_flag )
+			{
+				int curBreakClass = line_break_class(textChar);
+
+				if( hasPrevChar && can_break_between(prevBreakClass, curBreakClass) )
+				{
+					wordPtr = charPtr;
+					wordX = 0;
+				}
+
+				prevBreakClass = curBreakClass;
+				hasPrevChar = 1;
+			}
+
+			int checkWidth = fontInfo ? fontInfo->width : space_width;
 
 			// character width = offset of next character - current offset
 
-			if( x2 >= 0 && x+fontInfo->width-1 > x2 )      // exceed right border x2
+			if( x2 >= 0 && x+checkWidth-1 > x2 )      // exceed right border x2
 			{
 				newLine = 1;
 				if( wordPtr == linePtr )
 				{
 					// hard break in the middle of this single word since it cannot fit in a single line
-					wordPtr = textPtr-1;
+					wordPtr = charPtr;
 					wordX = 0;
 				}
 			}
-			if( fontInfo->width )
+			if( fontInfo && fontInfo->width )
 				charWidth = fontInfo->width;
 			else
 				charWidth = space_width; // hold place for char with missing glyph
@@ -1325,11 +1714,12 @@ int Font::disp(int x1, int y1, const char* textPtr, int x2)
 
 
 //--------- Begin of function Font::put_char_to_buffer ---------//
-void Font::put_char_to_buffer(char* dest, int destPitch, int x, int y, unsigned short textChar)
+void Font::put_char_to_buffer(char* dest, int destPitch, int x, int y, uint32_t textChar)
 {
-	if( textChar >= first_char && textChar <= last_char )
+	FontInfo* fontInfo = get_glyph(textChar);
+
+	if( fontInfo )
 	{
-		FontInfo* fontInfo = font_info_array+textChar-first_char;
 		char *fontBitmap = font_bitmap_buf + fontInfo->bitmap_offset;
 
 		IMGbltTrans( dest, destPitch, x, y + fontInfo->offset_y, fontBitmap );
@@ -1347,27 +1737,24 @@ void Font::put_to_buffer(char* dest, int destPitch, int x1, int y1, const char *
 #endif
 	while( *text != '\0' && x1 < x2)
 	{
-		int charSize = sizeof(unsigned char);		// 1 for byte character, 2 for word character
-		unsigned short textChar = *(unsigned char *)text;
+		uint32_t textChar;
+		int charSize = read_char(text, 4, utf8_flag, &textChar);
 
 //#ifdef GERMAN
 //		textChar = translate_german_char(textChar);
 //#endif
-		
-		//if( // unicode or a word character )
-		//{
-		//	textChar = *(unsigned short *)buffer;			// unicode
-		// textChar = *(unsigned char *)text << 8 + *(1+(unsigned char *)text);	// big-5...
-		//	charSize = sizeof(unsigned short);
-		//}
 
 		// --------- advance to next character------------//
 
-		int charWidth = textChar == ' ' ? space_width :
-			(font_info_array+textChar-first_char)->width;
+		FontInfo* fontInfo = (textChar == ' ') ? NULL : get_glyph(textChar);
+		int charWidth = fontInfo ? fontInfo->width : space_width;
 
 		if( x1 + charWidth <= x2 )
-			put_char_to_buffer( dest, destPitch, x1, y1, textChar);
+		{
+			if( fontInfo )
+				IMGbltTrans( dest, destPitch, x1, y1 + fontInfo->offset_y,
+					font_bitmap_buf + fontInfo->bitmap_offset );
+		}
 
 		x1 += charWidth + inter_char_space;
 		text += charSize;
@@ -1401,12 +1788,11 @@ void Font::put_paragraph_line(int x, int y, const char *textPtr, const char *tex
 
 	while( textPtr < textPtrEnd )
 	{
-		short textChar = *((unsigned char*)textPtr); // textChar is <unsiged char>
+		uint32_t textChar;
+		textPtr += read_char(textPtr, textPtrEnd - textPtr, utf8_flag, &textChar);
 //#ifdef GERMAN
 //		textChar = translate_german_char(textChar);
 //#endif
-
-		textPtr++;
 
 		//---------- control char: '_' -------------//
 
@@ -1434,7 +1820,7 @@ void Font::put_paragraph_line(int x, int y, const char *textPtr, const char *tex
 
 		// --------- control word: @COL# (nation color) -----------//
 
-		else if( textChar == '@' && !strncmp(textPtr, "COL", 3) ) 	// display nation color bar in text
+		else if( textChar == '@' && textPtrEnd - textPtr >= 4 && !strncmp(textPtr, "COL", 3) ) 	// display nation color bar in text
 		{
 			// get nation color and skip over the word
 			textChar = (unsigned char)textPtr[3];
@@ -1456,10 +1842,8 @@ void Font::put_paragraph_line(int x, int y, const char *textPtr, const char *tex
 
 		//----------- display char ------------//
 
-		else if( textChar >= first_char && textChar <= last_char )
+		else if( (fontInfo = get_glyph(textChar)) != NULL )
 		{
-			fontInfo = font_info_array+textChar-first_char;
-
 			// character width = offset of next character - current offset
 
 			if( fontInfo->width > 0 )
@@ -1477,6 +1861,11 @@ void Font::put_paragraph_line(int x, int y, const char *textPtr, const char *tex
 				// hold space for missing glyph
 				x += space_width;
 			}
+		}
+		else if( utf8_flag && textChar > 0xFF )
+		{
+			// hold space for missing Unicode glyph
+			x += space_width;
 		}
 		x += inter_char_space;
 	}

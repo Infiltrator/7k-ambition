@@ -9,6 +9,7 @@ bin_PROGRAMS = 7k-ambition
 	ConfigAdv.cpp \
 	CmdLine.cpp \
 	LocaleRes.cpp \
+	LocalizedUI.cpp \
 	OAI_ACT.cpp \
 	OAI_ACT2.cpp \
 	OAI_ATTK.cpp \

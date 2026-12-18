@@ -62,6 +62,7 @@ LocaleRes::LocaleRes()
 	lang[0] = 0;
 	fontset[0] = 0;
 	codeset[0] = 0;
+	utf8_flag = 0;
 	init_flag = 0;
 #ifdef ENABLE_NLS
 	cd = (iconv_t)-1;
@@ -122,9 +123,13 @@ void LocaleRes::deinit()
 		iconv_close(cd);
 	if( cd_latin != (iconv_t)-1 )
 		iconv_close(cd_latin);
+	if( cd_from_sdl != (iconv_t)-1 )
+		iconv_close(cd_from_sdl);
 	cd = (iconv_t)-1;
 	cd_latin = (iconv_t)-1;
+	cd_from_sdl = (iconv_t)-1;
 #endif
+	utf8_flag = 0;
 	if( in_buf )
 		mem_del(in_buf);
 	if( out_buf )
@@ -180,17 +185,27 @@ void LocaleRes::load(const char *locale)
 	if( i >= locale_count )
 	{
 		strcpy(lang, "??");
+		fontset[0] = 0;
 		strcpy(codeset, "ISO-8859-1");
 	}
 
-	String tocode(codeset);
-	tocode += "//TRANSLIT";
-
 	if( cd != (iconv_t)-1 )
+	{
 		iconv_close(cd);
+		cd = (iconv_t)-1;
+	}
 	if( cd_latin != (iconv_t)-1 )
 		iconv_close(cd_latin);
-	cd = iconv_open(tocode, "UTF-8");
+	if( cd_from_sdl != (iconv_t)-1 )
+		iconv_close(cd_from_sdl);
+
+	utf8_flag = (!strcmpi(codeset, "UTF-8") || !strcmpi(codeset, "UTF8"));
+	if( !utf8_flag )
+	{
+		String tocode(codeset);
+		tocode += "//TRANSLIT";
+		cd = iconv_open(tocode, "UTF-8");
+	}
 	cd_latin = iconv_open("ISO-8859-1", "UTF-8");
 	cd_from_sdl = iconv_open("ISO-8859-1//TRANSLIT//IGNORE", "UTF-8");
 #endif

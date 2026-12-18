@@ -38,6 +38,7 @@
 #include <OMUSIC.h>
 #include <OSYS.h>
 #include <OOPTMENU.h>
+#include <LocalizedUI.h>
 
 
 enum { BASIC_OPTION_X_SPACE = 78,
@@ -230,6 +231,7 @@ void OptionMenu::disp(int needRepaint)
 		if( refresh_flag & IGOPTION_PAGE )
 		{
 			image_interface.put_to_buf( &vga_back, "OPTIONS");
+			localize_options_menu( &vga_back );
 			vga_util.blt_buf(0,0,VGA_WIDTH-1,VGA_HEIGHT-1,0);
 
 			start_button.paint();

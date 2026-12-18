@@ -25,6 +25,8 @@ std::vector<VersionUpdates> getVersionDetails(
         .heading = HEADING_ADDED,
         .items = {
           _("Resting the mouse on a loyalty value now shows a tooltip explaining it: each thing raising or lowering the target loyalty, how quickly loyalty will move towards it, and warnings such as an empty treasury or no food.  This works for units, Generals in Forts and Seats of Power, Soldiers and workers in buildings, units on Ships, Spies, and each race in a Town.  Tooltips do not pause the game, work in multiplayer, and are turned off along with Help in the options."),
+          _("Resting the mouse on a Town's \"Goods supplied\" now shows where its quality of life comes from: the goods its people want each month, what each linked Market supplies, the kinds of goods missing, and its effect on loyalty and population growth."),
+          _("Added a Traditional Chinese translation."),
         },
       },
       {
