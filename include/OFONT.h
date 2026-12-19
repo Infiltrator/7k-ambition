@@ -134,6 +134,7 @@ public:
 
 	int  text_width(const char*, int= -1, int=0);
 	int  text_height(int=DEFAULT_LINE_SPACE);
+	int  next_line_break(const char*);
 
 	int  put(int,int,const char*,char=0,int= -1);
 

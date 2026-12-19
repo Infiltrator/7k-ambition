@@ -935,6 +935,42 @@ int Font::text_height(int lineSpace)
 //----------- End of function Font::text_height ----//
 
 
+//--------- Begin of function Font::next_line_break ----//
+//
+// Find the next place where a line of the text can break without a
+// space, such as between two Chinese characters, using the same rules
+// as put_paragraph(). This is for code that lays out its own lines.
+//
+// <const char*> textPtr = the text, ending with a NUL byte
+//
+// Return : <int> the no. of bytes before that place, or the length of
+//                the text if a line cannot break inside it
+//
+int Font::next_line_break(const char* textPtr)
+{
+	const char* charPtr = textPtr;
+	uint32_t    textChar;
+	int         prevBreakClass = LINE_BREAK_OTHER;
+	int         hasPrevChar = 0;
+
+	while( *charPtr )
+	{
+		int charLen = read_char(charPtr, 4, utf8_flag, &textChar);
+		int curBreakClass = line_break_class(textChar);
+
+		if( hasPrevChar && can_break_between(prevBreakClass, curBreakClass) )
+			break;
+
+		prevBreakClass = curBreakClass;
+		hasPrevChar = 1;
+		charPtr += charLen;
+	}
+
+	return charPtr - textPtr;
+}
+//----------- End of function Font::next_line_break ----//
+
+
 //--------- Begin of function Font::put_paragraph ------//
 //
 // Put a paragraph of textPtr on screen

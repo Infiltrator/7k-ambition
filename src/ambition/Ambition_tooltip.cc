@@ -124,8 +124,9 @@ int lineHeight(
 }
 
 /**
- * Break text into lines no wider than the given width, at spaces and newlines.
- * A word wider than the width is left whole on its own line.
+ * Break text into lines no wider than the given width, at spaces and newlines,
+ * and between the characters of languages written without spaces, such as
+ * Chinese. A word wider than the width is left whole on its own line.
  */
 std::vector<std::string> wrap(
   const std::string& text,
@@ -151,13 +152,26 @@ std::vector<std::string> wrap(
       }
       const auto word = paragraph.substr(wordStart, wordEnd - wordStart);
 
-      const auto candidate = line.empty() ? word : line + " " + word;
-      if (!line.empty() && textWidth(candidate) > width) {
-        lines.push_back(line);
-        line = word;
-      } else {
-        line = candidate;
-      }
+      /* A line can also break inside a word, such as between Chinese
+       * characters, so add the word a piece at a time. */
+      std::string separator = line.empty() ? "" : " ";
+      std::size_t pieceStart = 0;
+      do {
+        const auto pieceLength
+          = FONT.next_line_break(word.c_str() + pieceStart);
+        const auto piece = word.substr(pieceStart, pieceLength);
+
+        const auto candidate = line + separator + piece;
+        if (!line.empty() && textWidth(candidate) > width) {
+          lines.push_back(line);
+          line = piece;
+        } else {
+          line = candidate;
+        }
+
+        separator.clear();
+        pieceStart += pieceLength;
+      } while (pieceStart < word.size());
 
       wordStart = wordEnd + 1;
     }

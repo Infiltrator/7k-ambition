@@ -12591,3 +12591,263 @@ msgstr "限時達成目標"
 #: src/LocalizedUI.cpp
 msgid "Years"
 msgstr "年"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Cannot fall below %d"
+msgstr "不能低於 %d"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Cannot exceed %d"
+msgstr "不能超過 %d"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Units under command (%d)"
+msgstr "受指揮的單位（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Population of %s (%d), shared by %d Forts"
+msgstr "%s的人口（%d），由 %d 座堡壘分攤"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Population of %s (%d)"
+msgstr "%s的人口（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Soldiers under command (%d)"
+msgstr "受指揮的士兵（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "In command of %s"
+msgstr "統領 %s"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Target loyalty"
+msgstr "目標忠誠度"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Rises by %d at the next monthly update."
+msgstr "下次每月更新時上升 %d。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Falls by 1 at each monthly update."
+msgstr "每次每月更新時下降 1。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Has reached its target."
+msgstr "已達到目標。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "There is no food, so loyalty falls by 1 every %d days."
+msgstr "沒有糧食，忠誠度每 %d 天下降 1。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "The Town updates its target every 15 days.  Until then, loyalty heads towards %d."
+msgstr "城鎮每 15 天更新一次目標。在那之前，忠誠度會朝 %d 變動。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Cannot rise while the Town is linked to enemy Forts but none of your own."
+msgstr "城鎮連結了敵方堡壘、卻沒有連結己方堡壘時，忠誠度無法上升。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Rises by %.1f every 5 days."
+msgstr "每 5 天上升 %.1f。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Falls by %.1f every 5 days."
+msgstr "每 5 天下降 %.1f。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Without a General in command, loyalty does not change."
+msgstr "沒有將軍指揮時，忠誠度不會變動。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Base loyalty"
+msgstr "基礎忠誠度"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Leadership of %s (%d)"
+msgstr "%s的領導力（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Own combat level (%d)"
+msgstr "自身戰鬥等級（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Own skill level (%d) above the General's leadership"
+msgstr "自身技能等級（%d）高於將軍的領導力"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Led by the King"
+msgstr "由國王率領"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Same race as the General"
+msgstr "與將軍同種族"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Kingdom reputation (%d)"
+msgstr "王國聲望（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Kingdom rating (%d)"
+msgstr "王國評分（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Same race as the King"
+msgstr "與國王同種族"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "%s are %d%% of the population"
+msgstr "%s人佔人口的 %d%%"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Employment (%d of %d without a job)"
+msgstr "就業（%d 人無業，共 %d 人）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "%s, led by %s"
+msgstr "%s，由 %s 率領"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Enemy %s, led by %s"
+msgstr "敵方 %s，由 %s 率領"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Quality of life (%d)"
+msgstr "生活品質（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Quality of life (%d) has no effect at %d loyalty or below."
+msgstr "生活品質（%d）在忠誠度 %d 以下時沒有效果。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "The King's leadership (%d)"
+msgstr "國王的領導力（%d）"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Contribution not yet rewarded"
+msgstr "尚未獎賞的貢獻"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Its General is too far away to lead it, so loyalty falls towards 0."
+msgstr "將軍離得太遠，無法率領，因此忠誠度會逐漸降到 0。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Without a General leading it, loyalty falls towards 0."
+msgstr "沒有將軍率領，忠誠度會逐漸降到 0。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Leadership of %s"
+msgstr "%s的領導力"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Own skill level"
+msgstr "自身技能等級"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Loyalty: %d"
+msgstr "忠誠度：%d"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Rises by 1 every 60 days."
+msgstr "每 60 天上升 1。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Falls by 1 every 60 days."
+msgstr "每 60 天下降 1。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "%s loyalty: %d"
+msgstr "%s人忠誠度：%d"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Lives in %s, so has the loyalty of its %s residents."
+msgstr "住在 %s，因此忠誠度等同當地的%s居民。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "The treasury is empty, so it goes unpaid and loyalty falls by 1 every day."
+msgstr "國庫已空，領不到薪餉，忠誠度每天下降 1。"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "Goods supplied: %d%%"
+msgstr "已供應貨物：%d%%"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "How much of the goods this Town buys each month its linked Markets can sell to it.  There are %d kinds of goods, so each kind fully supplied gives about %d%%."
+msgstr "此城鎮每月購買的貨物中，相連市場能供應的比例。共有 %d 種貨物，每種完全供應約可提供 %d%%。"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "Peasants (%d x %.1f)"
+msgstr "農民（%d x %.1f）"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "Workers (%d x %d)"
+msgstr "工人（%d x %d）"
+
+#: src/ambition/Ambition_quality_of_life.cc
+msgid "Goods wanted each month"
+msgstr "每月所需貨物"
+
+#: src/ambition/Ambition_quality_of_life.cc
+msgid "No linked Market sells goods to this Town."
+msgstr "沒有相連的市場向此城鎮販售貨物。"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "%s from %s"
+msgstr "%s（來自 %s）"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "Not supplied: %s"
+msgstr "未供應：%s"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "The Town updates this every day.  With today's sales it will be %d%%."
+msgstr "城鎮每天更新此數值。依今天的銷售，將變為 %d%%。"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "Loyalty target of each race above %d"
+msgstr "目標忠誠度高於 %d 的各種族"
+
+#: src/ambition/Ambition_quality_of_life.cc
+msgid "Less than half supplied lowers loyalty, more than half raises it."
+msgstr "供應不到一半會降低忠誠度，超過一半則會提高。"
+
+#: src/ambition/Ambition_quality_of_life.cc
+msgid "Population growth"
+msgstr "人口成長"
