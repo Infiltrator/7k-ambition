@@ -205,12 +205,12 @@ Content tooltip(
     content.text(format(_("Not supplied: %s"), missing.c_str()), Tone::Negative);
   }
   /* Always shown: sales go on all day, so showing it only when the value
-   * differs would make it keep appearing and disappearing. */
+   * differs would make it keep appearing and disappearing.  The changing
+   * number is on a short line of its own, so that its width can never make
+   * the text wrap onto another line and the tooltip change height. */
+  content.text(_("The Town updates this every day."), Tone::Subdued);
   content.text(
-    format(
-      _("The Town updates this every day.  With today's sales it will be %d%%."),
-      breakdown.value
-    ),
+    format(_("With today's sales it will be %d%%."), breakdown.value),
     Tone::Subdued
   );
 

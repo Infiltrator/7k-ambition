@@ -12835,9 +12835,13 @@ msgid "Not supplied: %s"
 msgstr "未供應：%s"
 
 #: src/ambition/Ambition_quality_of_life.cc
+msgid "The Town updates this every day."
+msgstr "城鎮每天更新此數值。"
+
+#: src/ambition/Ambition_quality_of_life.cc
 #, c-format
-msgid "The Town updates this every day.  With today's sales it will be %d%%."
-msgstr "城鎮每天更新此數值。依今天的銷售，將變為 %d%%。"
+msgid "With today's sales it will be %d%%."
+msgstr "依今天的銷售，將變為 %d%%。"
 
 #: src/ambition/Ambition_quality_of_life.cc
 #, c-format
