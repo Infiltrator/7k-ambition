@@ -204,15 +204,15 @@ Content tooltip(
   if (!missing.empty() && !breakdown.sources.empty()) {
     content.text(format(_("Not supplied: %s"), missing.c_str()), Tone::Negative);
   }
-  if (breakdown.value != qualityOfLife) {
-    content.text(
-      format(
-        _("The Town updates this every day.  With today's sales it will be %d%%."),
-        breakdown.value
-      ),
-      Tone::Subdued
-    );
-  }
+  /* Always shown: sales go on all day, so showing it only when the value
+   * differs would make it keep appearing and disappearing. */
+  content.text(
+    format(
+      _("The Town updates this every day.  With today's sales it will be %d%%."),
+      breakdown.value
+    ),
+    Tone::Subdued
+  );
 
   content.separator();
   if (config_adv.town_loyalty_qol) {
