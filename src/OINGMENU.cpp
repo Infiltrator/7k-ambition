@@ -251,7 +251,7 @@ int InGameMenu::detect()
       case 5:     // retire
          if( nation_array.player_recno )     // only when the player's kingdom still exists
          {
-            if( box.ask(_("Do you really want to retire?"), _("Yes"), _("No"), 175, 320) )
+            if( box.ask(_("Do you really want to retire?"), _("Yes"), _("No"), GAME_MENU_X1+62, GAME_MENU_Y1+192) )
             {
                if( remote.is_enable() )
                {
@@ -270,13 +270,13 @@ int InGameMenu::detect()
          int boxX1;
 
          #ifdef GERMAN
-            boxX1 = 125;
+            boxX1 = GAME_MENU_X1+12;
          #else
-            boxX1 = 115;
+            boxX1 = GAME_MENU_X1+2;
          #endif
 
          if( !nation_array.player_recno ||
-             box.ask( _("Do you really want to quit to the Main Menu?"), _("Yes"), _("No"), boxX1, 350 ) )
+             box.ask( _("Do you really want to quit to the Main Menu?"), _("Yes"), _("No"), boxX1, GAME_MENU_Y1+222 ) )
          {
             if( remote.is_enable() && nation_array.player_recno )
             {
@@ -292,7 +292,7 @@ int InGameMenu::detect()
 
       case 7:
          if( !nation_array.player_recno ||
-             box.ask( _("Do you really want to quit Seven Kingdoms?"), _("Yes"), _("No"), 178, 388 ) )
+             box.ask( _("Do you really want to quit Seven Kingdoms?"), _("Yes"), _("No"), GAME_MENU_X1+65, GAME_MENU_Y1+260 ) )
          {
             if( remote.is_enable() && nation_array.player_recno )
             {
