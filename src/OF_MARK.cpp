@@ -650,7 +650,8 @@ void FirmMarket::draw(int displayLayer)
 //
 void FirmMarket::input_goods(int maxInputQty)
 {
-	auto receive = [this, maxInputQty](auto* supplier, bool isRaw, int goodsId)
+	// supplier is a mine or factory; both keep their output in stock_qty.
+	auto receive = [this, maxInputQty](Firm* supplier, float& stockQty, short nextOutputFirmRecno, bool isRaw, int goodsId)
 	{
 		if( !goodsId )
 			return;
@@ -658,7 +659,7 @@ void FirmMarket::input_goods(int maxInputQty)
 		MarketGoods* goods = isRaw ? market_raw_array[goodsId-1] : market_product_array[goodsId-1];
 		if( !goods )
 		{
-			if( supplier->stock_qty > 0 )
+			if( stockQty > 0 )
 				stock_goods(isRaw, goodsId);
 			return;
 		}
@@ -670,12 +671,12 @@ void FirmMarket::input_goods(int maxInputQty)
 			return;
 		}
 
-		if( supplier->next_output_firm_recno != firm_recno || supplier->stock_qty <= 0 )
+		if( nextOutputFirmRecno != firm_recno || stockQty <= 0 )
 			return;
 
-		const float available = MIN(supplier->stock_qty, maxInputQty);
+		const float available = MIN(stockQty, maxInputQty);
 		const float inputQty = MIN(available, max_stock_qty - goods->stock_qty);
-		supplier->stock_qty -= inputQty;
+		stockQty -= inputQty;
 		goods->stock_qty += inputQty;
 		goods->cur_month_supply += inputQty;
 
@@ -693,12 +694,12 @@ void FirmMarket::input_goods(int maxInputQty)
 		if( supplier->firm_id == FIRM_MINE && is_raw_market() )
 		{
 			auto* mine = supplier->cast_to_FirmMine();
-			receive(mine, true, mine->raw_id);
+			receive(mine, mine->stock_qty, mine->next_output_firm_recno, true, mine->raw_id);
 		}
 		else if( supplier->firm_id == FIRM_FACTORY && is_retail_market() )
 		{
 			auto* factory = supplier->cast_to_FirmFactory();
-			receive(factory, false, factory->product_raw_id);
+			receive(factory, factory->stock_qty, factory->next_output_firm_recno, false, factory->product_raw_id);
 		}
 	}
 }
