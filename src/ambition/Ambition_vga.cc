@@ -767,11 +767,11 @@ void displayTownQualityOfLife(
   UserInterface::Tooltip::attach(
     {
       .start = {
-        .left = UserInterface::INFO_PANE_CONTENTS.start.left,
+        .left = UserInterface::infoPaneContents().start.left,
         .top = displayTop,
       },
       .end = {
-        .left = UserInterface::INFO_PANE_CONTENTS.end.left,
+        .left = UserInterface::infoPaneContents().end.left,
         .top = displayTop + 21,
       },
     },
