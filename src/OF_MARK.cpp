@@ -74,7 +74,12 @@ static Point slot_point_array[] =
 };
 
 static Button3D button_hire_caravan;
-static Button 	 button_clear_stock[MAX_MARKET_GOODS];
+static constexpr int GOODS_PER_PAGE = 3;
+static Button button_clear_stock[GOODS_PER_PAGE];
+static Button button_next_page;
+static int displayed_market;
+static int goods_page;
+static int displayed_slots[GOODS_PER_PAGE];
 static Button   button_switch_restock;
 
 //--------- Begin of function FirmMarket::FirmMarket ---------//
@@ -276,28 +281,31 @@ int FirmMarket::detect_info()
 	if( detect_basic_info() )
 		return 1;
 
-	if( !config.show_ai_info && nation_recno!=nation_array.player_recno )
-		return 0;
+	if( button_next_page.detect() )
+	{
+		++goods_page;
+		info.disp();
+		return 1;
+	}
 
 	if( nation_recno != nation_array.player_recno )		// the following controls are only available for player's firms
 		return 0;
 
 	//----- detect clear stock buttons -------//
 
-	for( int i=0 ; i<MAX_MARKET_GOODS ; i++ )
+	for( int row=0; row<GOODS_PER_PAGE; ++row )
 	{
-		if( button_clear_stock[i].detect() )
+		if( button_clear_stock[row].detect() )
 		{
+			const int i = displayed_slots[row];
 			if( !remote.is_enable() )
 			{
-				MarketGoods* marketGoods = market_goods_array+i;
-				
 				clear_market_goods(i+1);
 				info.disp();
 			}
 			else
 			{
-				// message structure : <firm recno> <cell no 0-3>
+				// message structure : <firm recno> <zero-based goods index>
 				short *shortPtr = (short *)remote.new_send_queue_msg(MSG_F_MARKET_SCRAP, sizeof(short)+sizeof(short) );
 				shortPtr[0] = firm_recno;
 				shortPtr[1] = i;
@@ -429,6 +437,13 @@ void FirmMarket::put_market_info(int dispY1, int refreshFlag)
 		}
 	}
 
+	if( refreshFlag == INFO_REPAINT )
+	{
+		button_next_page.reset();
+		for( auto& button : button_clear_stock )
+			button.reset();
+	}
+
 	if( noTrade )
 	{
 		if( refreshFlag == INFO_REPAINT )
@@ -442,17 +457,49 @@ void FirmMarket::put_market_info(int dispY1, int refreshFlag)
 
 	//-----------------------------------------------------//
 
-	int 				i, x, y=dispY1;
-	static char* 	last_bitmap_array[MAX_MARKET_GOODS];
-	MarketGoods*	marketGoods;
-	String			str;
-	char*				bitmapPtr;
+	// Page through occupied slots only. Clearing a row must use its original index.
+	if( refreshFlag == INFO_REPAINT )
+	{
+		int slots[MAX_MARKET_GOODS];
+		int count = 0;
+		for( int i=0; i<MAX_MARKET_GOODS; ++i )
+			if( market_goods_array[i].raw_id || market_goods_array[i].product_raw_id )
+				slots[count++] = i;
 
-	for( i=0, marketGoods=market_goods_array ; i<MAX_MARKET_GOODS ; i++, marketGoods++, y+=53 )
+		const int pageCount = (count + GOODS_PER_PAGE - 1) / GOODS_PER_PAGE;
+		if( displayed_market != firm_recno || goods_page >= pageCount )
+			goods_page = 0;
+		displayed_market = firm_recno;
+
+		for( int row=0; row<GOODS_PER_PAGE; ++row )
+		{
+			const int index = goods_page * GOODS_PER_PAGE + row;
+			displayed_slots[row] = index < count ? slots[index] : -1;
+		}
+
+		if( pageCount > 1 )
+		{
+			String label;
+			label = goods_page + 1;
+			label += " / ";
+			label += pageCount;
+			label += "  >";
+			button_next_page.paint_text(INFO_X2-79, INFO_Y1+258, INFO_X2, INFO_Y1+282, label);
+		}
+	}
+
+	String str;
+	int y = dispY1;
+	for( int i=0; i<GOODS_PER_PAGE; ++i, y+=53 )
 	{
 		if( refreshFlag == INFO_REPAINT )
 			vga_util.d3_panel_up( INFO_X1, y, INFO_X2, y+51 );
 
+		if( displayed_slots[i] < 0 )
+			continue;
+
+		MarketGoods* marketGoods = market_goods_array + displayed_slots[i];
+		char* bitmapPtr;
 		if( marketGoods->raw_id )
 		{
 			str = _(raw_res[marketGoods->raw_id]->name);
@@ -469,17 +516,7 @@ void FirmMarket::put_market_info(int dispY1, int refreshFlag)
 			continue;
 		}
 
-		//----- if product type changed, refresh info ----//
-
-		if( bitmapPtr != last_bitmap_array[i] )
-		{
-			refreshFlag = INFO_REPAINT;
-			last_bitmap_array[i] = bitmapPtr;
-		}
-
-		//------------ display info --------------//
-
-		x=INFO_X1+2;
+		int x = INFO_X1+2;
 
 		if( refreshFlag == INFO_REPAINT )
 		{
@@ -567,6 +604,12 @@ void FirmMarket::draw(int displayLayer)
 		MarketGoods*	marketGoods;
 		char* 			iconPtr;
 
+		// Share the three painted cargo areas when the market carries more goods.
+		const int sections = sizeof(section_point_array) / sizeof(section_point_array[0]);
+		const int count = MAX_MARKET_GOODS - free_slot_count();
+		const int perSection = MAX(1, (count + sections - 1) / sections);
+		const int slots = MAX_CARGO / perSection;
+
 		for( i=0, marketGoods=market_goods_array ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
 		{
 			if( marketGoods->raw_id )
@@ -580,15 +623,16 @@ void FirmMarket::draw(int displayLayer)
 
 			//------- draw cargo on the firm bitmap buffer --------//
 
-			cargoCount = MAX_CARGO * (int)marketGoods->stock_qty/(int)max_stock_qty;
-			cargoCount = MAX(1, cargoCount);
+			cargoCount = slots * (int)marketGoods->stock_qty/(int)max_stock_qty;
+			cargoCount = MAX(1, MIN(slots, cargoCount));
 
-			x = ZOOM_X1 + (loc_x1-world.zoom_matrix->top_x_loc) * ZOOM_LOC_WIDTH + section_point_array[sectionId].x;
-			y = ZOOM_Y1 + (loc_y1-world.zoom_matrix->top_y_loc) * ZOOM_LOC_HEIGHT + section_point_array[sectionId].y;
+			x = ZOOM_X1 + (loc_x1-world.zoom_matrix->top_x_loc) * ZOOM_LOC_WIDTH + section_point_array[sectionId / perSection].x;
+			y = ZOOM_Y1 + (loc_y1-world.zoom_matrix->top_y_loc) * ZOOM_LOC_HEIGHT + section_point_array[sectionId / perSection].y;
 
-			sectionId++;
+			const int first = (sectionId % perSection) * slots;
+			++sectionId;
 
-			for( j=0 ; j<cargoCount ; j++ )
+			for( j=first; j<first+cargoCount; ++j )
 			{
 				world.zoom_matrix->put_bitmap_clip(x+slot_point_array[j].x, y+slot_point_array[j].y, iconPtr );
 			}
@@ -606,179 +650,89 @@ void FirmMarket::draw(int displayLayer)
 //
 void FirmMarket::input_goods(int maxInputQty)
 {
-	//------ scan for a firm to input raw materials --------//
+	auto receive = [this, maxInputQty](auto* supplier, bool isRaw, int goodsId)
+	{
+		if( !goodsId )
+			return;
 
-	int   	 		i, t;
-	float				inputQty;
-	Firm* 	 		firmPtr;
-	FirmMine* 		firmMine;
-	FirmFactory* 	firmFactory;
-	MarketGoods*	marketGoods;
-	Nation*		   nationPtr = nation_array[nation_recno];
-	char				is_inputing_array[MAX_MARKET_GOODS];
-	short				queued_firm_recno=0;
+		MarketGoods* goods = isRaw ? market_raw_array[goodsId-1] : market_product_array[goodsId-1];
+		if( !goods )
+		{
+			if( supplier->stock_qty > 0 )
+				stock_goods(isRaw, goodsId);
+			return;
+		}
 
-	memset( is_inputing_array, 0, sizeof(is_inputing_array) );
+		if( goods->stock_qty == max_stock_qty )
+		{
+			// A full market still has a direct supplier.
+			goods->cur_month_supply++;
+			return;
+		}
 
-	for( t=0 ; t<linked_firm_count ; t++ )
+		if( supplier->next_output_firm_recno != firm_recno || supplier->stock_qty <= 0 )
+			return;
+
+		const float available = MIN(supplier->stock_qty, maxInputQty);
+		const float inputQty = MIN(available, max_stock_qty - goods->stock_qty);
+		supplier->stock_qty -= inputQty;
+		goods->stock_qty += inputQty;
+		goods->cur_month_supply += inputQty;
+
+		if( supplier->nation_recno != nation_recno )
+			nation_array[nation_recno]->import_goods(isRaw ? IMPORT_RAW : IMPORT_PRODUCT,
+				supplier->nation_recno, inputQty * (isRaw ? RAW_PRICE : PRODUCT_PRICE));
+	};
+
+	for( int t=0; t<linked_firm_count; ++t )
 	{
 		if( linked_firm_enable_array[t] != LINK_EE )
 			continue;
 
-		firmPtr = firm_array[linked_firm_array[t]];
-
-		//----------- check if the firm is a mine ----------//
-
-		if( firmPtr->firm_id != FIRM_MINE && firmPtr->firm_id != FIRM_FACTORY )
-			continue;
-
-		//--------- if it's a mine ------------//
-
-		if( firmPtr->firm_id == FIRM_MINE && is_raw_market() )
+		Firm* supplier = firm_array[linked_firm_array[t]];
+		if( supplier->firm_id == FIRM_MINE && is_raw_market() )
 		{
-			firmMine = (FirmMine*) firmPtr;
-
-			if( firmMine->raw_id )
-			{
-				for( i=0, marketGoods=market_goods_array ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
-				{
-					//--- only assign a slot to the product if it comes from a firm of our own ---//
-
-					if( marketGoods->raw_id == firmMine->raw_id )
-					{
-						is_inputing_array[i] = 1;
-
-						if( firmMine->next_output_firm_recno == firm_recno &&
-							 firmMine->stock_qty > 0 && marketGoods->stock_qty < max_stock_qty )
-						{
-							inputQty = MIN( firmMine->stock_qty, maxInputQty );
-							inputQty = MIN( inputQty, max_stock_qty - marketGoods->stock_qty );
-
-							firmMine->stock_qty	  -= inputQty;
-							marketGoods->stock_qty += inputQty;
-							marketGoods->cur_month_supply += inputQty;
-
-							if( firmPtr->nation_recno != nation_recno )
-								nationPtr->import_goods(IMPORT_RAW, firmPtr->nation_recno, inputQty*RAW_PRICE );
-						}
-						else if( marketGoods->stock_qty == max_stock_qty )
-						{
-							marketGoods->cur_month_supply++;		// add it so the other functions can know that this market has direct supply links
-						}
-
-						break;
-					}
-				}
-
-				//----- no matched slot for this goods -----//
-
-				if( i==MAX_MARKET_GOODS && firmMine->stock_qty>0 && !queued_firm_recno )
-					queued_firm_recno = firmPtr->firm_recno;
-			}
+			auto* mine = supplier->cast_to_FirmMine();
+			receive(mine, true, mine->raw_id);
 		}
-
-		//--------- if it's a factory ------------//
-
-		else if( firmPtr->firm_id == FIRM_FACTORY && is_retail_market() )
+		else if( supplier->firm_id == FIRM_FACTORY && is_retail_market() )
 		{
-			firmFactory = (FirmFactory*) firmPtr;
-
-			if( firmFactory->product_raw_id )
-			{
-				for( i=0, marketGoods=market_goods_array ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
-				{
-					if( marketGoods->product_raw_id == firmFactory->product_raw_id )
-					{
-						is_inputing_array[i] = 1;
-
-						if( firmFactory->next_output_firm_recno == firm_recno &&
-							 firmFactory->stock_qty > 0 && marketGoods->stock_qty < max_stock_qty )
-						{
-							inputQty = MIN( firmFactory->stock_qty, maxInputQty );
-							inputQty = MIN( inputQty, max_stock_qty - marketGoods->stock_qty );
-
-							firmFactory->stock_qty -= inputQty;
-							marketGoods->stock_qty += inputQty;
-							marketGoods->cur_month_supply += inputQty;
-
-							if( firmPtr->nation_recno != nation_recno )
-								nationPtr->import_goods(IMPORT_PRODUCT, firmPtr->nation_recno, inputQty*PRODUCT_PRICE );
-						}
-						else if( marketGoods->stock_qty == max_stock_qty )
-						{
-							marketGoods->cur_month_supply++;		// add it so the other functions can know that this market has direct supply links
-						}
-
-						break;
-					}
-				}
-
-				//----- no matched slot for this goods -----//
-
-				if( i==MAX_MARKET_GOODS && firmFactory->stock_qty>0 && !queued_firm_recno )
-					queued_firm_recno = firmPtr->firm_recno;
-			}
-		}
-	}
-
-	//---- if there are any empty slots for new goods -----//
-
-	if( queued_firm_recno > 0 )
-	{
-		firmPtr = firm_array[queued_firm_recno];
-
-		for( i=0, marketGoods=market_goods_array ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
-		{
-			if( !is_inputing_array[i] && marketGoods->stock_qty==0 )
-			{
-				if( firmPtr->firm_id == FIRM_MINE && is_raw_market() )
-				{
-					set_goods(1, ((FirmMine*)firmPtr)->raw_id, i);
-					break;
-				}
-				else if( firmPtr->firm_id == FIRM_FACTORY && is_retail_market() )
-				{
-					set_goods(0, ((FirmFactory*)firmPtr)->product_raw_id, i);
-					break;
-				}
-			}
+			auto* factory = supplier->cast_to_FirmFactory();
+			receive(factory, false, factory->product_raw_id);
 		}
 	}
 }
 //----------- End of function FirmMarket::input_goods -----------//
 
 
-//------- Begin of function FirmMarket::set_goods -----------//
-void FirmMarket::set_goods(int isRaw, int goodsId, int position)
+// Keep a good's demand and sales history even while its stock is zero.
+// There is room for every distinct good, so a new one never needs to evict another.
+MarketGoods* FirmMarket::stock_goods(bool isRaw, int goodsId)
 {
-	MarketGoods *marketGoods = market_goods_array+position;
-	if(isRaw)
-	{
-		if(marketGoods->raw_id)
-			market_raw_array[marketGoods->raw_id-1] = NULL;
-		else if(marketGoods->product_raw_id)
-			market_product_array[marketGoods->product_raw_id-1] = NULL;
+	err_when(goodsId < 1 || goodsId > (isRaw ? MAX_RAW : MAX_PRODUCT));
+	MarketGoods*& entry = isRaw ? market_raw_array[goodsId-1] : market_product_array[goodsId-1];
+	if( entry )
+		return entry;
 
-		marketGoods->raw_id = goodsId;
-		marketGoods->product_raw_id = 0;
-		market_raw_array[goodsId-1] = marketGoods;
-	}
-	else
+	for( auto& goods : market_goods_array )
 	{
-		if(marketGoods->product_raw_id)
-			market_product_array[marketGoods->product_raw_id-1] = NULL;
-		else if(marketGoods->raw_id)
-			market_raw_array[marketGoods->raw_id-1] = NULL;
+		if( goods.raw_id || goods.product_raw_id )
+			continue;
 
-		marketGoods->raw_id = 0;
-		marketGoods->product_raw_id = goodsId;
-		market_product_array[goodsId-1] = marketGoods;
+		goods = {};
+		if( isRaw )
+			goods.raw_id = goodsId;
+		else
+			goods.product_raw_id = goodsId;
+		entry = &goods;
+		if( firm_array.selected_recno == firm_recno )
+			info.disp();
+		return entry;
 	}
 
-	if( firm_array.selected_recno == firm_recno )
-		info.disp();
+	err_here();
+	return nullptr;
 }
-//----------- End of function FirmMarket::set_goods -----------//
 
 
 //------- Begin of function FirmMarket::sell_goods -----------//
@@ -839,22 +793,15 @@ void FirmMarket::free_unused_slot()
 //------- Begin of function FirmMarket::clear_market_goods ------//
 void FirmMarket::clear_market_goods(int position)
 {
-	MarketGoods	*marketGoods = market_goods_array + position - 1;
+	if( position < 1 || position > MAX_MARKET_GOODS )
+		return;
 
-	err_when((marketGoods->raw_id && marketGoods->product_raw_id) ||
-				(!marketGoods->raw_id && !marketGoods->product_raw_id));
-	marketGoods->stock_qty = (float) 0;
-
-	if(marketGoods->raw_id)
-	{
-		market_raw_array[marketGoods->raw_id-1] = NULL;
-		marketGoods->raw_id = 0;
-	}
-	else
-	{
-		market_product_array[marketGoods->product_raw_id-1] = NULL;
-		marketGoods->product_raw_id = 0;
-	}
+	MarketGoods& goods = market_goods_array[position-1];
+	if( goods.raw_id )
+		market_raw_array[goods.raw_id-1] = nullptr;
+	else if( goods.product_raw_id )
+		market_product_array[goods.product_raw_id-1] = nullptr;
+	goods = {};
 }
 //--------- End of function FirmMarket::clear_market_goods -----------//
 
@@ -914,7 +861,7 @@ int FirmMarket::stock_value_index()
 		}
 	}
 
-	return 100 * (int)totalValue / (MAX_MARKET_GOODS * PRODUCT_PRICE * MAX_MARKET_STOCK);
+	return 100 * (int)totalValue / ((MAX_RAW * RAW_PRICE + MAX_PRODUCT * PRODUCT_PRICE) * MAX_MARKET_STOCK);
 }
 //-------- End of function FirmMarket::stock_value_index ---------//
 

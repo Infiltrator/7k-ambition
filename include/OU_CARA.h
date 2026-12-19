@@ -203,7 +203,6 @@ private:
 
 	//-------- for market ---------//
 	void 	market_unload_goods();
-	int	market_unload_goods_in_empty_slot(FirmMarket *curMarket, int position);
 	void 	market_load_goods();
 	void 	market_auto_load_goods();
 	void 	market_load_goods_now(MarketGoods* marketGoods, float loadQty);

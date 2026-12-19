@@ -46,242 +46,28 @@ void UnitCaravan::market_unload_goods()
 	if(curMarket->nation_recno!=nation_recno)
 		return;
 
-	//--------------------------------------------------------------------//
-	// unload goods
-	//-------------------------------------------------//
-	MarketGoods *marketGoods = curMarket->market_goods_array;
-	short	unloadQty;
-	int	goodsId, withEmptySlot=0;
-
-	int i;
-	for(i=0; i<MAX_MARKET_GOODS; i++, marketGoods++)
+	// Unload each kind once, even if another kind has filled its own stock.
+	auto unload = [curMarket](bool isRaw, int goodsId, short& cargo, char& processed)
 	{
-		if(marketGoods->raw_id)
-		{
-			err_when(marketGoods->product_raw_id);
-			//-------------- is raw material ----------------//
-			goodsId = marketGoods->raw_id-1;
+		if( !cargo )
+			return;
 
-			//if( (marketGoods->supply_30days()==0 && marketGoods->stock_qty<curMarket->max_stock_qty) || // no supply and stock isn't full
-			//	 (marketGoods->stock_qty<CARAVAN_UNLOAD_TO_MARKET_QTY &&
-			//	 //##### begin trevor 16/7 #######//
-			//	  marketGoods->month_demand > marketGoods->supply_30days()) ) // demand > supply
-			//	 //##### end trevor 16/7 #######//
-			if(marketGoods->stock_qty<curMarket->max_stock_qty)
-			{
-				//-------- demand > supply and stock is not full ----------//
-				if(raw_qty_array[goodsId]) // have this goods
-				{
-					//---------- process unload -------------//
-					unloadQty = (short) MIN(raw_qty_array[goodsId], curMarket->max_stock_qty-marketGoods->stock_qty);
-					raw_qty_array[goodsId]		  -= unloadQty;
-					err_when(raw_qty_array[goodsId]<0);
-					marketGoods->stock_qty += unloadQty;
-					processed_raw_qty_array[goodsId] += 2;
-				}
-				else if(!marketGoods->stock_qty && !marketGoods->supply_30days())
-				{
-					//---------- no supply, no stock, without this goods ------------//
-					withEmptySlot++;
-					//processed_raw_qty_array[goodsId] = 0; // reset to zero for handling empty slot
-				}
-			}
-			else if(raw_qty_array[goodsId]) // have this goods
-			{
-				processed_raw_qty_array[goodsId]++;
-			}
-		}
-		else if(marketGoods->product_raw_id)
-		{
-			err_when(marketGoods->raw_id);
-			//---------------- is product -------------------//
-			goodsId = marketGoods->product_raw_id-1;
+		MarketGoods* goods = curMarket->stock_goods(isRaw, goodsId);
+		const short qty = (short)MIN(cargo, curMarket->max_stock_qty - goods->stock_qty);
+		cargo -= qty;
+		goods->stock_qty += qty;
+		processed = qty ? 2 : 1; // Do not automatically pick up goods just unloaded.
+	};
 
-			//if( (marketGoods->supply_30days()==0 && marketGoods->stock_qty<curMarket->max_stock_qty) || // no supply and stock isn't full
-			//	 //##### begin trevor 16/7 #######//
-			//	 (marketGoods->stock_qty<50 && marketGoods->month_demand > marketGoods->supply_30days()) ) // demand > supply
-			//	 //##### end trevor 16/7 #######//
-			if(marketGoods->stock_qty<curMarket->max_stock_qty)
-			{
-				if(product_raw_qty_array[goodsId]) // have this goods
-				{
-					unloadQty = (short) MIN(product_raw_qty_array[goodsId], curMarket->max_stock_qty-marketGoods->stock_qty);
-					product_raw_qty_array[goodsId]	-= unloadQty;
-					err_when(product_raw_qty_array[goodsId]<0);
-					marketGoods->stock_qty	+= unloadQty;
-					processed_product_raw_qty_array[goodsId] += 2;
-				}
-				else if(!marketGoods->stock_qty && !marketGoods->supply_30days()) // no supply, no stock, without this goods
-				{
-					withEmptySlot++;
-					//processed_product_raw_qty_array[goodsId] = 0; // reset to zero for handling empty slot
-				}
-			}
-			else if(product_raw_qty_array[goodsId]) // have this goods
-			{
-				processed_product_raw_qty_array[goodsId]++;
-			}
-		}
-		else	// is empty
-		{
-			if(!market_unload_goods_in_empty_slot(curMarket, i))
-				break; // no goods for further checking
-		}
-	}
-
-	//-------------------------------------------------//
-	// unload new goods in the empty slots
-	//-------------------------------------------------//
-	if(withEmptySlot)
-	{
-		marketGoods = curMarket->market_goods_array;
-		for(i=0; i<MAX_MARKET_GOODS && withEmptySlot; i++, marketGoods++)
-		{
-			if(marketGoods->stock_qty || marketGoods->supply_30days())
-				continue;
-
-			market_unload_goods_in_empty_slot(curMarket, i);
-			withEmptySlot--;
-		}
-	}
-
-	err_when(withEmptySlot);
-}
-//----------- End of function UnitCaravan::market_unload_goods -----------//
-
-
-//--------- Begin of function UnitCaravan::market_unload_goods_in_empty_slot ---------//
-//
-// This function searches for possible new product or raw material to unload
-// to a provided empty market slot. It will favor refined product first, then
-// raw material.
-//
-// return 0 if no goods are unloaded and there are no other goods to unload
-// to a different slot
-// return 1 if goods are unloaded or there are other goods to unload to a
-// different slot
-//
-int UnitCaravan::market_unload_goods_in_empty_slot(FirmMarket *curMarket, int position)
-{
-	int more_to_unload = 0;
-	MarketGoods* marketGoods = curMarket->market_goods_array + position;
-
-	//-------------------------------------------------//
-	// unload product and then raw
-	//-------------------------------------------------//
-	int processed, j;
-	for(processed=0, j=0; j<MAX_PRODUCT; j++)
-	{
-		MarketGoods *checkGoods;
-		int productExistInOtherSlot;
-
-		if(processed_product_raw_qty_array[j] || !product_raw_qty_array[j])
-			continue; // this product is processed or no stock in the caravan
-
-		// this can be unloaded, but check if it can be
-		// unloaded into an already provided market slot
-		// for this product type
-
-		checkGoods = curMarket->market_goods_array;
-		productExistInOtherSlot = 0;
-		for(int k=0; k<MAX_MARKET_GOODS; k++, checkGoods++)
-		{
-			if(checkGoods->product_raw_id==j+1)
-			{
-				productExistInOtherSlot++;
-				break;
-			}
-		}
-
-		if(productExistInOtherSlot)
-		{
-			more_to_unload++;
-			continue;
-		}
-
-		// this does not exist in a market slot, so unload
-		// in this empty one
-
-		#ifdef DEBUG
-			MarketGoods *debugGoods = curMarket->market_goods_array;
-			for(int debugCount=0; debugCount<MAX_MARKET_GOODS; ++debugCount, debugGoods++)
-				err_when(debugGoods->product_raw_id==j+1);
-		#endif
-
-		//-**************************************************-//
-		//err_when(marketGoods->stock_qty);
-		marketGoods->stock_qty = (float) 0; // BUGHERE, there is a case that marketGoods->stock_qty > 0
-		//-**************************************************-//
-		processed_product_raw_qty_array[j] += 2;
-		curMarket->set_goods(0, j+1, position);
-
-		short unloadQty = (short) MIN(product_raw_qty_array[j], curMarket->max_stock_qty-marketGoods->stock_qty);
-		product_raw_qty_array[j] -= unloadQty;
-		marketGoods->stock_qty	 += unloadQty;
-		processed++;
-		break;
-	}
-
-	if(!processed)
-	{
-		for(j=0; j<MAX_PRODUCT; j++)
-		{
-			MarketGoods *checkGoods;
-			int rawExistInOtherSlot;
-			if(processed_raw_qty_array[j] || !raw_qty_array[j])
-				continue; // this product is processed or no stock in the caravan
-
-			// this can be unloaded, but check if it can be
-			// unloaded into an already provided market slot
-			// for this product type
-
-			checkGoods = curMarket->market_goods_array;
-			rawExistInOtherSlot = 0;
-			for(int k=0; k<MAX_MARKET_GOODS; k++, checkGoods++)
-			{
-				if(checkGoods->raw_id==j+1)
-				{
-					rawExistInOtherSlot++;
-					break;
-				}
-			}
-
-			if(rawExistInOtherSlot)
-			{
-				more_to_unload++;
-				continue;
-			}
-
-			// this does not exist in a market slot, so unload
-			// in this empty one
-
-			#ifdef DEBUG
-				MarketGoods *debugGoods = curMarket->market_goods_array;
-				for(int debugCount=0; debugCount<MAX_MARKET_GOODS; ++debugCount, debugGoods++)
-					err_when(debugGoods->raw_id==j+1);
-			#endif
-
-			//-**************************************************-//
-			//err_when(marketGoods->stock_qty);
-			marketGoods->stock_qty = (float) 0; // BUGHERE, there is a case that marketGoods->stock_qty > 0
-			//-**************************************************-//
-			processed_raw_qty_array[j] += 2;
-			curMarket->set_goods(1, j+1, position);
-
-			short unloadQty = (short) MIN(raw_qty_array[j], curMarket->max_stock_qty-marketGoods->stock_qty);
-			raw_qty_array[j]			-= unloadQty;
-			marketGoods->stock_qty	+= unloadQty;
-			processed++;
-			break;
-		}
-	}
+	for( int i=0; i<MAX_PRODUCT; ++i )
+		unload(false, i+1, product_raw_qty_array[i], processed_product_raw_qty_array[i]);
+	for( int i=0; i<MAX_RAW; ++i )
+		unload(true, i+1, raw_qty_array[i], processed_raw_qty_array[i]);
 
 	if( unit_array.selected_recno == sprite_recno )
 		info.disp();
-
-	return (processed || more_to_unload);
 }
-//----------- End of function UnitCaravan::market_unload_goods_in_empty_slot -----------//
+//----------- End of function UnitCaravan::market_unload_goods -----------//
 
 
 //--------- Begin of function UnitCaravan::market_load_goods ---------//

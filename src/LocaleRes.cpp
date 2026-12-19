@@ -38,6 +38,7 @@
 #include <ALL.h>
 #include <ODB.h>
 #include <LocaleRes.h>
+#include <posix_string_compat.h>
 
 
 #ifndef HAVE_SETENV

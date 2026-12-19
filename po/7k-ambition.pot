@@ -9910,9 +9910,9 @@ msgstr ""
 
 # data/RESOURCE/TUT_TEXT/00008-2BAS_ECO.TXT:104
 msgid ""
-"You will also notice that there is space in the Market for three different "
-"types of goods. To generate the most money for your Empire, you must do your "
-"best to fill these spaces with a variety of goods. "
+"A Market can hold every type of Raw Material and Finished Good at once. "
+"Click the page number to see more goods. Supply a variety of Finished Goods "
+"to earn more money. "
 msgstr ""
 
 # data/RESOURCE/TUT_TEXT/00008-2BAS_ECO.TXT:107

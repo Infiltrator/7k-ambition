@@ -2700,7 +2700,9 @@ void MarketGoods::read_record(MarketGoodsGF *r)
 void FirmMarket::write_derived_record(FirmMarketGF *r)
 {
 	WriteFloat(max_stock_qty);
-	WriteCallArray(market_goods_array, MAX_MARKET_GOODS);
+	WriteCallArray(market_goods_array, FirmMarketGF::original_goods_count);
+	for( int i=FirmMarketGF::original_goods_count; i<MAX_MARKET_GOODS; ++i )
+		market_goods_array[i].write_record(&r->extra_goods[i-FirmMarketGF::original_goods_count]);
 	WriteZeroArray(market_raw_array, MAX_RAW);
 	WriteZeroArray(market_product_array, MAX_PRODUCT);
 	WriteInt16(next_output_link_id);
@@ -2713,7 +2715,9 @@ void FirmMarket::write_derived_record(FirmMarketGF *r)
 void FirmMarket::read_derived_record(FirmMarketGF *r)
 {
 	ReadFloat(max_stock_qty);
-	ReadCallArray(market_goods_array, MAX_MARKET_GOODS);
+	ReadCallArray(market_goods_array, FirmMarketGF::original_goods_count);
+	for( int i=FirmMarketGF::original_goods_count; i<MAX_MARKET_GOODS; ++i )
+		market_goods_array[i].read_record(&r->extra_goods[i-FirmMarketGF::original_goods_count]);
 	// skip market_raw_array
 	// skip market_product_array
 	ReadInt16(next_output_link_id);

@@ -70,6 +70,7 @@ enum { FIRM_BROWSE_X1 = ZOOM_X1+6,
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_caravan, browse_ship, browse_firm;
+static constexpr int GOODS_PER_LINE = 3;
 static char mode_unit, mode_firm;
 static short selected_unit_recno, selected_harbor_recno, unit_x, unit_y, browse_firm_recno, idle_caravans, idle_firms;
 static Button button_copy;
@@ -209,10 +210,21 @@ void Info::disp_trade(int refreshFlag)
 	if( selected_unit_recno )
 		font_san.put( x+350, y, _("(In Range of Unit)") );
 
-	if( refreshFlag == INFO_REPAINT )
+	int rows = 1;
+	for( int i=1; i<=report_array2.size(); ++i )
+	{
+		auto* market = firm_array[get_report_data2(i)]->cast_to_FirmMarket();
+		if( market )
+		{
+			const int count = MAX_MARKET_GOODS - market->free_slot_count();
+			rows = MAX(rows, (count + GOODS_PER_LINE - 1) / GOODS_PER_LINE);
+		}
+	}
+
+	if( refreshFlag == INFO_REPAINT || browse_firm.rec_height != 16 * rows )
 	{
 		browse_firm.init( FIRM_BROWSE_X1, FIRM_BROWSE_Y1+22, FIRM_BROWSE_X2, FIRM_BROWSE_Y2-20,
-								0, 16, report_array2.size(), put_firm_rec, 1 );
+								0, 16 * rows, report_array2.size(), put_firm_rec, 1 );
 
 		browse_firm.open(browse_firm_recno);
 	}
@@ -945,19 +957,26 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 		FirmMarket* firmPtr2 = firmPtr->cast_to_FirmMarket();
 		MarketGoods* marketGoods = firmPtr2->market_goods_array;
 
+		const int startX = x;
+		int displayed = 0;
 		for( int i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
 		{
+			if( !marketGoods->raw_id && !marketGoods->product_raw_id )
+				continue;
+			if( displayed && displayed % GOODS_PER_LINE == 0 )
+			{
+				x = startX;
+				y += 16;
+			}
+			++displayed;
+
 			if( marketGoods->raw_id )
 			{
 				vga_back.put_bitmap(x, y, raw_res.small_raw_icon(marketGoods->raw_id));
 			}
-			else if( marketGoods->product_raw_id )
-			{
-				vga_back.put_bitmap(x, y, raw_res.small_product_icon(marketGoods->product_raw_id));
-			}
 			else
 			{
-				continue;
+				vga_back.put_bitmap(x, y, raw_res.small_product_icon(marketGoods->product_raw_id));
 			}
 
 			x+=15;

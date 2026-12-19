@@ -1396,7 +1396,8 @@ struct MarketGoodsGF
 struct FirmMarketGF
 {
 	float                max_stock_qty;
-	MarketGoodsGF        market_goods_array[MAX_MARKET_GOODS];
+	static constexpr int original_goods_count = 3;
+	MarketGoodsGF        market_goods_array[original_goods_count];
 	uint32_t             market_raw_array[MAX_RAW]; //zero
 	uint32_t             market_product_array[MAX_PRODUCT]; //zero
 	int16_t              next_output_link_id;
@@ -1404,6 +1405,9 @@ struct FirmMarketGF
 	int32_t              no_linked_town_since_date;
 	int32_t              last_import_new_goods_date;
 	int8_t               restock_type;
+
+	// Keep the v213 prefix intact. Structured reads zero-fill this extension on old saves.
+	MarketGoodsGF        extra_goods[MAX_MARKET_GOODS - original_goods_count];
 };
 
 struct FirmMineGF

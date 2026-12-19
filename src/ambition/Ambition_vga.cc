@@ -1044,7 +1044,7 @@ bool drawBuildingInformationPanel(
       lines.push_back(
         format(
           "%s: %'.0f",
-          GOOD_NAMES[(marketGoods.raw_id ?: marketGoods.product_raw_id + 3) - 1],
+          GOOD_NAMES[(marketGoods.raw_id ?: marketGoods.product_raw_id + MAX_RAW) - 1],
           std::floor(marketGoods.stock_qty)
         )
       );
@@ -1088,9 +1088,17 @@ bool drawBuildingInformationPanel(
     return false;
   }
 
+  auto panelArea = informationPanelArea(_7kaaFirm);
+  if (_7kaaFirm->firm_id == FIRM_MARKET) {
+    // Grow below the building so the hit bar stays visible above the goods.
+    const auto height = static_cast<int>(lines.size()) * (font_san.font_height + 2) + 6;
+    if (height > panelArea.height()) {
+      panelArea = panelArea.outer({ .bottom = height - panelArea.height() });
+    }
+  }
   return UserInterface::drawInformationPanel(
     UserInterface::worldViewport(),
-    informationPanelArea(_7kaaFirm),
+    panelArea,
     lines
   );
 }

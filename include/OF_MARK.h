@@ -45,7 +45,7 @@
 #define  PEASANT_GOODS_MONTH_DEMAND  0.5	 // No. of unit of goods a peasant buys in a month
 #define  WORKER_GOODS_MONTH_DEMAND     1   // No. of unit of goods a worker buys in a month
 
-#define  MAX_MARKET_GOODS		3		// Maximum no. of types of goods the market trades for
+#define  MAX_MARKET_GOODS		(MAX_RAW + MAX_PRODUCT) // One slot per tradable good
 
 #define  MAX_MARKET_STOCK 		500
 
@@ -137,7 +137,7 @@ public:
 	short		hire_caravan(char remoteAction);
 	int		can_hire_caravan();
 
-	void		set_goods(int isRaw, int goodsId, int position);
+	MarketGoods* stock_goods(bool isRaw, int goodsId);
 	void		clear_market_goods(int position);
 
 	int 		is_market_linked_to_town(int ownBaseTownOnly=0);

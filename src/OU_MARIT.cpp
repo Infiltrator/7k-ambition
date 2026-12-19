@@ -42,7 +42,6 @@ static char		linked_market_num;
 static short	linked_mine_array[MAX_LINKED_FIRM_FIRM];
 static short	linked_factory_array[MAX_LINKED_FIRM_FIRM];
 static short	linked_market_array[MAX_LINKED_FIRM_FIRM];
-static char		empty_slot_position_array[MAX_LINKED_FIRM_FIRM];
 static char		firm_selected_array[MAX_LINKED_FIRM_FIRM];
 
 //--------- Begin of function UnitMarine::del_stop ---------//
@@ -719,14 +718,13 @@ void UnitMarine::harbor_unload_product()
 
 	err_when(linked_market_num>MAX_LINKED_FIRM_FIRM);
 
-	int			i, j, k;
+	int			i, j;
 	short			totalDemand;
 	short			*marketNodePtr; // point to linked_market_array
 	char			*firmSelectedPtr; // mark which firm is used
 	FirmMarket	*marketPtr;
 	MarketGoods	*marketProductPtr;
-	MarketGoods	*marketGoodsPtr; // used to find empty slot
-	short			curStock, unloadQty, useEmptySlot;
+	short			curStock, unloadQty;
 
 	for(i=0; i<MAX_PRODUCT; i++)
 	{
@@ -737,7 +735,6 @@ void UnitMarine::harbor_unload_product()
 		// calculate the demand of this goods in market
 		//----------------------------------------------------------------------//
 		totalDemand = 0;
-		memset(empty_slot_position_array, 0, sizeof(char)*MAX_LINKED_FIRM_FIRM);
 		memset(firm_selected_array, 0, sizeof(char)*MAX_LINKED_FIRM_FIRM);
 		marketNodePtr = linked_market_array;
 		firmSelectedPtr = firm_selected_array;
@@ -755,27 +752,8 @@ void UnitMarine::harbor_unload_product()
 
 			//---------- check the demand of this goods in the market ---------//
 			marketProductPtr = marketPtr->market_product_array[i];
-			if(marketProductPtr)
-			{
-				err_when(marketProductPtr->product_raw_id && marketProductPtr->raw_id);
-				totalDemand += (short)(marketPtr->max_stock_qty - marketProductPtr->stock_qty);
-				++*firmSelectedPtr;
-			}
-			else // don't have this product, clear for empty slot
-			{
-				marketGoodsPtr = marketPtr->market_goods_array;
-				for(k=0; k<MAX_MARKET_GOODS; k++, marketGoodsPtr++)
-				{
-					err_when(marketGoodsPtr->product_raw_id && marketGoodsPtr->raw_id);
-					if(!marketGoodsPtr->stock_qty && !marketGoodsPtr->supply_30days())
-					{
-						empty_slot_position_array[j] = k;
-						totalDemand += (short)marketPtr->max_stock_qty;
-						++*firmSelectedPtr;
-						break;
-					}
-				}
-			}
+			totalDemand += (short)(marketPtr->max_stock_qty - (marketProductPtr ? marketProductPtr->stock_qty : 0));
+			++*firmSelectedPtr;
 		}
 
 		//----------------------------------------------------------------------//
@@ -794,24 +772,15 @@ void UnitMarine::harbor_unload_product()
 			err_when(marketPtr->firm_id != FIRM_MARKET);
 
 			marketProductPtr = marketPtr->market_product_array[i];
-			if(!marketProductPtr) // using empty slot, don't set the pointer to the market_goods_array until unloadQty>0
-			{
-				useEmptySlot = 1;
-				marketProductPtr = marketPtr->market_goods_array + empty_slot_position_array[j];
-			}
-			else
-				useEmptySlot = 0;
-
-			unloadQty = totalDemand ? (short)((marketPtr->max_stock_qty-marketProductPtr->stock_qty)*curStock/totalDemand + 0.5) : 0;
-			unloadQty = MIN((short)(marketPtr->max_stock_qty-marketProductPtr->stock_qty), unloadQty);
+			const float space = marketPtr->max_stock_qty - (marketProductPtr ? marketProductPtr->stock_qty : 0);
+			unloadQty = totalDemand ? (short)(space*curStock/totalDemand + 0.5) : 0;
+			unloadQty = MIN((short)space, unloadQty);
 			unloadQty = MIN(product_raw_qty_array[i], unloadQty);
 
 			if(unloadQty)
 			{
-				if(useEmptySlot)
-					marketPtr->set_goods(0, i+1, empty_slot_position_array[j]);
-
- 				marketProductPtr->stock_qty += unloadQty;
+				marketProductPtr = marketPtr->stock_goods(false, i+1);
+				marketProductPtr->stock_qty += unloadQty;
 				err_when(marketProductPtr->stock_qty > marketPtr->max_stock_qty);
 				product_raw_qty_array[i] -= unloadQty;
 				err_when(product_raw_qty_array[i] < 0);
@@ -833,7 +802,7 @@ void UnitMarine::harbor_unload_raw()
 
 	err_when(linked_factory_num+linked_market_num > MAX_LINKED_FIRM_FIRM);
 
-	int			i, j, k;
+	int			i, j;
 	short			totalDemand;
 	short			*factoryNodePtr; // point to linked_factory_array
 	short			*marketNodePtr; // point to linked_market_array
@@ -841,8 +810,7 @@ void UnitMarine::harbor_unload_raw()
 	FirmFactory *factoryPtr;
 	FirmMarket	*marketPtr;
 	MarketGoods	*marketRawPtr;
-	MarketGoods	*marketGoodsPtr; // used to find empty slot
-	short			curStock, unloadQty, useEmptySlot;
+	short			curStock, unloadQty;
 
 	for(i=0; i<MAX_RAW; i++)
 	{
@@ -850,7 +818,6 @@ void UnitMarine::harbor_unload_raw()
 			continue; // without this goods
 
 		totalDemand = 0;
-		memset(empty_slot_position_array, 0, sizeof(char)*MAX_LINKED_FIRM_FIRM);
 		memset(firm_selected_array, 0, sizeof(char)*MAX_LINKED_FIRM_FIRM);
 		firmSelectedPtr = firm_selected_array;
 		//----------------------------------------------------------------------//
@@ -894,27 +861,8 @@ void UnitMarine::harbor_unload_raw()
 
 			//---------- check the demand of this goods in the market ---------//
 			marketRawPtr = marketPtr->market_raw_array[i];
-			if(marketRawPtr)
-			{
-				err_when(marketRawPtr->product_raw_id && marketRawPtr->raw_id);
-				totalDemand += (short)(marketPtr->max_stock_qty - marketRawPtr->stock_qty);
-				++*firmSelectedPtr;
-			}
-			else // don't have this raw, clear for empty slot
-			{
-				marketGoodsPtr = marketPtr->market_goods_array;
-				for(k=0; k<MAX_MARKET_GOODS; k++, marketGoodsPtr++)
-				{
-					err_when(marketGoodsPtr->product_raw_id && marketGoodsPtr->raw_id);
-					if(!marketGoodsPtr->stock_qty && !marketGoodsPtr->supply_30days())
-					{
-						empty_slot_position_array[j] = k;
-						totalDemand += (short)marketPtr->max_stock_qty;
-						++*firmSelectedPtr;
-						break;
-					}
-				}
-			}
+			totalDemand += (short)(marketPtr->max_stock_qty - (marketRawPtr ? marketRawPtr->stock_qty : 0));
+			++*firmSelectedPtr;
 		}
 
 		//----------------------------------------------------------------------//
@@ -958,24 +906,15 @@ void UnitMarine::harbor_unload_raw()
 			err_when(marketPtr->firm_id != FIRM_MARKET);
 
 			marketRawPtr = marketPtr->market_raw_array[i];
-			if(!marketRawPtr) // using empty slot, don't set the pointer to the market_goods_array until unloadQty>0
-			{
-				useEmptySlot = 1;
-				marketRawPtr = marketPtr->market_goods_array + empty_slot_position_array[j];
-			}
-			else
-				useEmptySlot = 0;
-
-			unloadQty = totalDemand ? (short)((marketPtr->max_stock_qty-marketRawPtr->stock_qty)*curStock/totalDemand + 0.5) : 0;
-			unloadQty = MIN((short)(marketPtr->max_stock_qty-marketRawPtr->stock_qty), unloadQty);
+			const float space = marketPtr->max_stock_qty - (marketRawPtr ? marketRawPtr->stock_qty : 0);
+			unloadQty = totalDemand ? (short)(space*curStock/totalDemand + 0.5) : 0;
+			unloadQty = MIN((short)space, unloadQty);
 			unloadQty = MIN(raw_qty_array[i], unloadQty);
 
 			if(unloadQty)
 			{
-				if(useEmptySlot)
-					marketPtr->set_goods(1, i+1, empty_slot_position_array[j]);
-
- 				marketRawPtr->stock_qty += unloadQty;
+				marketRawPtr = marketPtr->stock_goods(true, i+1);
+				marketRawPtr->stock_qty += unloadQty;
 				err_when(marketRawPtr->stock_qty > marketPtr->max_stock_qty);
 				raw_qty_array[i] -= unloadQty;
 				err_when(raw_qty_array[i] < 0);

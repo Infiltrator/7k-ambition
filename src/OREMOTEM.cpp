@@ -1952,7 +1952,7 @@ void RemoteMsg::inn_hire()
 void RemoteMsg::market_scrap()
 {
 	err_when( id != MSG_F_MARKET_SCRAP );
-	// packet structure : <firm recno> <cell no 0-3>
+	// packet structure : <firm recno> <zero-based goods index>
 	short *shortPtr = (short *)data_buf;
 	if( validate_firm(*shortPtr) )
 	{
@@ -1968,20 +1968,7 @@ void RemoteMsg::market_scrap()
 #ifdef DEBUG_LONG_LOG
 			long_log->printf("market %d scrap good row %d\n", shortPtr[0], shortPtr[1]);
 #endif
-			MarketGoods* marketGoods = firmMarket->market_goods_array + shortPtr[1];
-
-			err_when(marketGoods->raw_id && marketGoods->product_raw_id);
-			if(marketGoods->raw_id)
-			{
-				firmMarket->market_raw_array[marketGoods->raw_id-1] = NULL;
-				marketGoods->raw_id = 0;
-			}
-			else if(marketGoods->product_raw_id)
-			{
-				firmMarket->market_product_array[marketGoods->product_raw_id-1] = NULL;
-				marketGoods->product_raw_id = 0;
-			}
-			marketGoods->stock_qty = (float) 0;
+			firmMarket->clear_market_goods(shortPtr[1]+1);
 
 			if( firm_array.selected_recno == *shortPtr )
 				info.disp();
