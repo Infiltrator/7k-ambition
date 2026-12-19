@@ -54,6 +54,8 @@ namespace {
 constexpr auto HOVER_DELAY_MILLISECONDS = 250;
 
 constexpr auto MAXIMUM_TEXT_WIDTH = 340;
+/** The layout leaves room for at least this many digits in each number. */
+constexpr std::size_t RESERVED_DIGITS = 3;
 constexpr auto BORDER_THICKNESS = 2;
 constexpr auto PADDING_HORIZONTAL = 8;
 constexpr auto PADDING_VERTICAL = 5;
@@ -113,6 +115,66 @@ int textWidth(
   return text.empty() ? 0 : FONT.text_width(text.c_str()) + 1;
 }
 
+bool isDigit(
+  const char character
+) {
+  return character >= '0' && character <= '9';
+}
+
+/** The digit that the font draws widest. */
+char widestDigit(
+) {
+  auto widest = '0';
+  auto widestWidth = 0;
+  for (auto digit = '0'; digit <= '9'; digit++) {
+    const char text[] = { digit, '\0' };
+    const auto width = FONT.text_width(text);
+    if (width > widestWidth) {
+      widest = digit;
+      widestWidth = width;
+    }
+  }
+  return widest;
+}
+
+/**
+ * The width that the layout gives the text.  Each number in it is measured as
+ * if it had at least RESERVED_DIGITS digits before any decimal point and every
+ * digit were the widest one.  So while the numbers in a tooltip change, its
+ * lines wrap in the same places and its box keeps its size.
+ */
+int layoutWidth(
+  const std::string& text
+) {
+  static const auto WIDEST_DIGIT = widestDigit();
+
+  std::string measured;
+  measured.reserve(text.size() + RESERVED_DIGITS);
+  std::size_t i = 0;
+  while (i < text.size()) {
+    if (!isDigit(text[i])) {
+      measured += text[i++];
+      continue;
+    }
+
+    std::size_t digits = 0;
+    for (; i < text.size() && isDigit(text[i]); i++) {
+      digits++;
+    }
+    measured.append(std::max(digits, RESERVED_DIGITS), WIDEST_DIGIT);
+
+    /* Decimals keep their count, which the format fixes, as with %.1f. */
+    if (i + 1 < text.size() && text[i] == '.' && isDigit(text[i + 1])) {
+      measured += text[i++];
+      for (; i < text.size() && isDigit(text[i]); i++) {
+        measured += WIDEST_DIGIT;
+      }
+    }
+  }
+
+  return textWidth(measured);
+}
+
 int lineHeight(
   const Line& line
 ) {
@@ -162,7 +224,7 @@ std::vector<std::string> wrap(
         const auto piece = word.substr(pieceStart, pieceLength);
 
         const auto candidate = line + separator + piece;
-        if (!line.empty() && textWidth(candidate) > width) {
+        if (!line.empty() && layoutWidth(candidate) > width) {
           lines.push_back(line);
           line = piece;
         } else {
@@ -193,11 +255,11 @@ Layout layOut(
     if (row.kind == Row::Kind::Value) {
       widestValueRow = std::max(
         widestValueRow,
-        textWidth(row.label) + COLUMN_GAP + textWidth(row.value)
+        layoutWidth(row.label) + COLUMN_GAP + layoutWidth(row.value)
       );
     } else if (row.kind != Row::Kind::Separator) {
       for (const auto& line : wrap(row.label, bounds.width())) {
-        widestText = std::max(widestText, textWidth(line));
+        widestText = std::max(widestText, layoutWidth(line));
       }
     }
   }
