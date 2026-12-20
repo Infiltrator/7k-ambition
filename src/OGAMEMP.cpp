@@ -5104,7 +5104,7 @@ int Game::mp_select_load_option(char *fileName)
 						MpStructRefuseNewPlayer msgRefuse(REFUSE_REASON_SAVEFILE_REQUIRED);
 						mp_obj.send(from, &msgRefuse, sizeof(msgRefuse));
 
-						Ambition::Lobby::sendPlayerNotification(Ambition::Lobby::PlayerStatusTransition::RefusedSaveFileRequired, ((MpStructLoadGameNewPlayer*)recvPtr)->name, mRefreshFlag);
+						Ambition::Lobby::sendPlayerNotification(Ambition::Lobby::PlayerStatusTransition::RefusedSaveFileRequired, ((MpStructNewPlayer*)recvPtr)->name, mRefreshFlag);
 					}
 					break;
 				case MPMSG_LOAD_GAME_NEW_PLAYER:
