@@ -38,6 +38,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Fixed caravans sometimes not getting retired."),
           _("Fixed a potential bug/crash with caravan retirement."),
           _("As some saved games will still have invalid cloning or retirement requests left in them, these will be fixed when they are loaded."),
+          _("Fixed blank or truncated player names when showing the \"attempted to join the game, but did not choose a save file\" player notification."),
           _("Fixed some diplomacy messages showing as accepted when they were actually rejected in the Russian translation."),
           _("Fixed potential memory corruption and crashes when selecting multiplayer join by enter address option and having non-printable characters on the clipboard."),
           _("Fixed potential memory corruption and crashes when pasting long text."),
