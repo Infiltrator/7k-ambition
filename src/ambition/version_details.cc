@@ -41,6 +41,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Fixed save game name changing when loading saves with longer file names.  This also allows entry of longer names."),
           _("Fixed blank or truncated player names when showing the \"attempted to join the game, but did not choose a save file\" player notification."),
           _("Fixed some diplomacy messages showing as accepted when they were actually rejected in the Russian translation."),
+          _("Fixed the positioning of the save name field."),
           _("Fixed potential memory corruption and crashes when selecting multiplayer join by enter address option and having non-printable characters on the clipboard."),
           _("Fixed potential memory corruption and crashes when pasting long text."),
         },

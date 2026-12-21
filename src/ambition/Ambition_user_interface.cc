@@ -95,6 +95,11 @@ const Rectangle RANDOM_CIVILISATION_BUTTON = Rectangle::fromPixel(
 
 namespace Multiplayer {
 
+const Rectangle SAVE_NAME_TEXT_AREA  = Rectangle::fromPixel(
+  { 394, 446 },
+  { 188, 18 }
+);
+
 namespace GameSetup {
 
 namespace Chat {

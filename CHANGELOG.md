@@ -39,6 +39,7 @@ speaking, considered to be the player's experience.
   game, but did not choose a save file" player notification.
 - Fixed some diplomacy messages showing as accepted when they were actually
   rejected in the Russian translation.
+- Fixed the positioning of the save name field.
 - Fixed potential memory corruption and crashes when selecting multiplayer join
   by enter address option and having non-printable characters on the clipboard.
 - Fixed potential memory corruption and crashes when pasting long text.

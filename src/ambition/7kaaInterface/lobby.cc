@@ -332,10 +332,11 @@ void initialiseSaveNameField(
     );
   }
 
+  using Ambition::UserInterface::Multiplayer::SAVE_NAME_TEXT_AREA;
   _7kaaInputField.init(
-    _7kaaInputField.x,
-    _7kaaInputField.y,
-    _7kaaInputField.x_limit,
+    SAVE_NAME_TEXT_AREA.start.left,
+    SAVE_NAME_TEXT_AREA.start.top,
+    SAVE_NAME_TEXT_AREA.end.left,
     saveNameBuffer.data(),
     sizeof(saveNameBuffer) - NULL_TERMINATOR_SIZE,
     _7kaaInputField.font_ptr,
