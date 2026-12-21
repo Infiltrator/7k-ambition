@@ -115,7 +115,7 @@ const Rectangle DRAFT_AREA
   = AREA
   .inner(PADDING)
   .internal({ .height = DRAFT_AREA_HEIGHT });
-const Rectangle DRAFT_TEXT_AREA = DRAFT_AREA.inner({ .left = 65 });
+const Rectangle DRAFT_TEXT_AREA = DRAFT_AREA.inner({ .left = 67 });
 const Rectangle HISTORY_AREA
   = AREA
   .inner(PADDING)
