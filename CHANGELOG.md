@@ -39,6 +39,7 @@ speaking, considered to be the player's experience.
   game, but did not choose a save file" player notification.
 - Fixed some diplomacy messages showing as accepted when they were actually
   rejected in the Russian translation.
+- Fixed the scroll bar thumb behaving weirdly when it gets small.
 - Fixed the positioning of the save name field.
 - Fixed the positioning of the message draft field in the multiplayer game
   lobby.
