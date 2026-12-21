@@ -90,6 +90,11 @@ void initialiseChatMessaging(
   GetA& _7kaaInputField
 );
 
+void initialiseSaveNameField(
+  GetA& _7kaaInputField,
+  const char* const  previousSaveFileName
+);
+
 bool readyPossible(
   const PID_TYPE* const playerIds,
   const int playerCount
@@ -105,6 +110,10 @@ void recheckPlayerInformation(
 
 void removePlayerName(
   const unsigned int _7kaaPlayerId
+);
+
+const char* saveName(
+  const char* const _7kaaCalculation
 );
 
 void sendChatHistory(

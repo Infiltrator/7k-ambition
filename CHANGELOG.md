@@ -33,10 +33,13 @@ speaking, considered to be the player's experience.
 - Fixed a potential bug/crash with caravan retirement.
 - As some saved games will still have invalid cloning or retirement requests
   left in them, these will be fixed when they are loaded.
+- Fixed save game name changing when loading saves with longer file names.  This
+  also allows entry of longer names.
 - Fixed blank or truncated player names when showing the "attempted to join the
   game, but did not choose a save file" player notification.
 - Fixed some diplomacy messages showing as accepted when they were actually
   rejected in the Russian translation.
+- Fixed the positioning of the save name field.
 - Fixed potential memory corruption and crashes when selecting multiplayer join
   by enter address option and having non-printable characters on the clipboard.
 - Fixed potential memory corruption and crashes when pasting long text.

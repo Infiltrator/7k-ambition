@@ -234,6 +234,8 @@ extern const Rectangle RANDOM_CIVILISATION_BUTTON;
 
 namespace Multiplayer {
 
+extern const Rectangle SAVE_NAME_TEXT_AREA;
+
 namespace GameSetup {
 
 namespace Chat {

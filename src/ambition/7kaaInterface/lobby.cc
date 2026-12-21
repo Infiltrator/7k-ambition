@@ -50,6 +50,8 @@
 namespace _7kaaAmbitionInterface::Lobby {
 
 constexpr auto DRAFT_BUFFER_SIZE = 1024;
+constexpr auto FILE_EXTENSION_SIZE = 4;
+constexpr auto NULL_TERMINATOR_SIZE = sizeof('\0');
 constexpr auto REFRESH_MESSAGES_AREA = 0x1 << 1;
 constexpr auto REFRESH_MESSAGE_DRAFT_AREA = 0x1 << 2;
 
@@ -93,6 +95,10 @@ const std::map<
 Ambition::UserInterface::Scrollbar* messageScrollbar;
 std::vector<Ambition::Remote::LobbyChatMessage> chatMessages;
 char messageDraftBuffer[DRAFT_BUFFER_SIZE];
+std::array<
+  char,
+  FilePath::MAX_FILE_PATH - FILE_EXTENSION_SIZE + NULL_TERMINATOR_SIZE
+> saveNameBuffer;
 
 std::map<
   unsigned int,
@@ -261,7 +267,6 @@ void initialiseChatMessaging(
 
   using namespace Ambition::UserInterface::Multiplayer::GameSetup;
 
-  constexpr auto NULL_TERMINATOR_SIZE = sizeof('\0');
   _7kaaInputField.init(
     Chat::DRAFT_TEXT_AREA.start.left,
     Chat::DRAFT_TEXT_AREA.start.top,
@@ -284,6 +289,60 @@ void initialiseChatMessaging(
       Chat::HISTORY_TEXT_LINE_SPACING
     ),
     INITIALLY_EMPTY
+  );
+}
+
+void initialiseSaveNameField(
+  GetA& _7kaaInputField,
+  const char* const _previousSaveFileName
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  saveNameBuffer[0] = '\0';
+
+  const std::string previousSaveFileName{_previousSaveFileName ?: ""};
+  if (!previousSaveFileName.empty()) {
+    constexpr auto AUTO_NAME = "AUTO.SVM";
+    constexpr auto AUTO2_NAME = "AUTO2.SVM";
+    if (previousSaveFileName.compare(AUTO_NAME)
+      && previousSaveFileName.compare(AUTO2_NAME)
+    ) {
+      const auto separatorPosition = previousSaveFileName.find_last_of('.');
+      assume(separatorPosition != std::string::npos && separatorPosition > 0);
+      snprintf(
+        saveNameBuffer.data(),
+        std::min(
+          saveNameBuffer.size() - NULL_TERMINATOR_SIZE,
+          previousSaveFileName.length()
+        ),
+        "%s",
+        previousSaveFileName.substr(0, separatorPosition).c_str()
+      );
+    }
+  }
+
+  if (saveNameBuffer[0] == '\0') {
+    constexpr char DEFAULT_NAME[] = "MULTI";
+    snprintf(
+      saveNameBuffer.data(),
+      saveNameBuffer.size() - NULL_TERMINATOR_SIZE,
+      DEFAULT_NAME
+    );
+  }
+
+  using Ambition::UserInterface::Multiplayer::SAVE_NAME_TEXT_AREA;
+  _7kaaInputField.init(
+    SAVE_NAME_TEXT_AREA.start.left,
+    SAVE_NAME_TEXT_AREA.start.top,
+    SAVE_NAME_TEXT_AREA.end.left,
+    saveNameBuffer.data(),
+    sizeof(saveNameBuffer) - NULL_TERMINATOR_SIZE,
+    _7kaaInputField.font_ptr,
+    _7kaaInputField.align_flag,
+    _7kaaInputField.esc_key_flag,
+    _7kaaInputField.hide_flag
   );
 }
 
@@ -349,6 +408,16 @@ void removePlayerName(
   const unsigned int _7kaaPlayerId
 ) {
   playerNames.erase(_7kaaPlayerId);
+}
+
+const char* saveName(
+  const char* const _7kaaCalculation
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return _7kaaCalculation;
+  }
+
+  return saveNameBuffer.data();
 }
 
 void sendChatHistory(
