@@ -1295,6 +1295,8 @@ int Game::mp_select_mode(char *defSaveFileName, int service_mode)
 	getSaveFile.init( 394, 447, 582, saveFileName, 8, &font_san, 0, 1);
 	keyInField.set_focus(0, 0);		// 0 in 2nd parameter - don't display
 
+	Ambition::Lobby::initialiseSaveNameField(getSaveFile, defSaveFileName);
+
 	int rc = 0;
 
 	vga_front.unlock_buf();
@@ -1422,7 +1424,7 @@ int Game::mp_select_mode(char *defSaveFileName, int service_mode)
 				strcpy( getSaveFile.input_field, "MULTI" );
 			}
 
-			strcpy(remote.save_file_name, saveFileName);
+			strcpy(remote.save_file_name, Ambition::Lobby::saveName(saveFileName));
 			strcat(remote.save_file_name, ".SVM");
 
 			mp_obj.create_my_player(config.player_name);
