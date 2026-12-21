@@ -604,26 +604,49 @@ void draw7kaaScrollbar(
   };
   copyBackBufferToFront(troughArea);
 
-  const auto thumbArea = Rectangle {
-    { scrollbar->scrn_x1, scrollbar->rect_top() },
-    { scrollbar->scrn_x2, scrollbar->rect_bottom() }
-  };
-  drawRectangle(thumbArea, VGA_YELLOW + 1);
+  constexpr auto MINIMUM_THUMB_HEIGHT = 6;
+  assume(troughArea.height() > MINIMUM_THUMB_HEIGHT);
 
-  if (thumbArea.height() > 7) {
-    constexpr auto BORDER_THICKNESS = 2;
-    constexpr auto DO_NOT_FILL = 0;
-    /* ::VgaBuf::d3_panel_up() and ::VgaUtil::d3_panel_up() actually do
-     * different things, so drawPanel() can't be used here. */
-    vga_front.d3_panel_up(
-      thumbArea.start.left,
-      thumbArea.start.top,
-      thumbArea.end.left,
-      thumbArea.end.top,
-      BORDER_THICKNESS,
-      DO_NOT_FILL
-    );
-  }
+  const auto thumbHeight = std::clamp(
+    static_cast<int>(
+      std::round(
+        static_cast<double>(troughArea.height())
+        * scrollbar->view_size
+        / (scrollbar->max_recno - scrollbar->min_recno + 1)
+      )
+    ),
+    MINIMUM_THUMB_HEIGHT,
+    troughArea.height()
+  );
+  const auto scrollableHeight = troughArea.height() - thumbHeight;
+
+  //assume(scrollbar->max_view_recno() - scrollbar->min_recno > 0);
+  const auto thumbTop = static_cast<unsigned int>(
+    std::round(
+      static_cast<double>(scrollableHeight)
+      * scrollbar->view_recno
+      / (scrollbar->max_view_recno() - scrollbar->min_recno)
+    )
+  );
+
+  const auto thumbArea
+    = troughArea
+    .inner({ .top = thumbTop })
+    .internal({ .height = thumbHeight });
+
+  drawRectangle(thumbArea, VGA_YELLOW + 1);
+  constexpr auto BORDER_THICKNESS = 2;
+  constexpr auto DO_NOT_FILL = 0;
+  /* ::VgaBuf::d3_panel_up() and ::VgaUtil::d3_panel_up() actually do
+   * different things, so drawPanel() can't be used here. */
+  vga_front.d3_panel_up(
+    thumbArea.start.left,
+    thumbArea.start.top,
+    thumbArea.end.left,
+    thumbArea.end.top,
+    BORDER_THICKNESS,
+    DO_NOT_FILL
+  );
 }
 
 bool drawInformationPanel(
