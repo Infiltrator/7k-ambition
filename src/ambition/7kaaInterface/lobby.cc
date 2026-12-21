@@ -262,6 +262,7 @@ void initialiseChatMessaging(
     return;
   }
 
+  messageDraftBuffer[0] = '\0';
   chatMessages.clear();
   playerNames.clear();
 
