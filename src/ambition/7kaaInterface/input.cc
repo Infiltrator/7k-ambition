@@ -1307,6 +1307,15 @@ void setOrClearRallyPoint(
   Ambition::setOrClearRallyPoint({ .x =_7kaaX, .y = _7kaaY }, allowAction);
 }
 
+void skipChatActivationKey(
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  mouse.get_event();
+}
+
 
 /* Private functions. */
 
