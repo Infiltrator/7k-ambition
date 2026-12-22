@@ -101,12 +101,6 @@ void calculateBuildingLocation(
   int& output7kaaLocationY
 );
 
-unsigned int cancelKeyEvent(
-);
-
-unsigned int confirmKeyEvent(
-);
-
 bool detectBuildingMenu(
   char& menu,
   ::Spy* _7kaaSpy,
