@@ -241,6 +241,9 @@ void setOrClearRallyPoint(
   const short _7kaaY
 );
 
+void skipChatActivationKey(
+);
+
 } // namespace _7kaaAmbitionInterface::Input
 
 #ifndef _AMBITION_IMPLEMENTATION

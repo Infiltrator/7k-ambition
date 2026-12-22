@@ -41,6 +41,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Fixed save game name changing when loading saves with longer file names.  This also allows entry of longer names."),
           _("Fixed blank or truncated player names when showing the \"attempted to join the game, but did not choose a save file\" player notification."),
           _("Fixed some diplomacy messages showing as accepted when they were actually rejected in the Russian translation."),
+          _("Fixed an extra letter appearing in the chat when replying to a chat message in multiplayer using the hotkey (default D)."),
           _("Fixed the scroll bar thumb behaving weirdly when it gets small."),
           _("Fixed the positioning of the save name field."),
           _("Fixed the positioning of the message draft field in the multiplayer game lobby."),

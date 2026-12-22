@@ -1714,6 +1714,7 @@ void Sys::detect_letter_key(unsigned scanCode, unsigned skeyState)
 
    else if( ISKEY(KEYEVENT_OPEN_DIPLOMATIC_MSG) )
    {
+		Ambition::Input::skipChatActivationKey();
       news_array.view_first_diplomatic();
    }
 
