@@ -34,6 +34,7 @@ std::vector<VersionUpdates> getVersionDetails(
       {
         .heading = HEADING_FIXED,
         .items = {
+          _("Fixed a crash when hovering over where the first caravan would be on the Trade report when there are still no caravans, after starting the first Market."),
           _("Fixed the caravan cloning feature sometimes not doing anything or cloning previous requests in multiplayer.  This also fixes the desync in replays."),
           _("Fixed caravans sometimes not getting retired."),
           _("Fixed a potential bug/crash with caravan retirement."),

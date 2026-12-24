@@ -27,6 +27,8 @@ speaking, considered to be the player's experience.
 
 ### Fixed
 
+- Fixed a crash when hovering over where the first caravan would be on the Trade
+  report when there are still no caravans, after starting the first Market.
 - Fixed the caravan cloning feature sometimes not doing anything or cloning
   previous requests in multiplayer.  This also fixes the desync in replays.
 - Fixed caravans sometimes not getting retired.
